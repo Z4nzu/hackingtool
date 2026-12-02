@@ -157,6 +157,9 @@ brew install pipx && pipx ensurepath
 
 # Debian / Ubuntu / Kali
 sudo apt install pipx && pipx ensurepath
+
+# openSUSE
+sudo zypper install python3-pipx && pipx ensurepath
 ```
 
 Open a new shell after `pipx ensurepath` so the PATH change takes effect.
