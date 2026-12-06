@@ -151,6 +151,7 @@ Back to the [README](../README.md) · [How to use hackingtool](HOW-TO-USE.md)
 - [PayloadsAllTheThings](https://github.com/swisskyrepo/PayloadsAllTheThings) — <sub>cheatsheet, reference, payload, web</sub>
 - [HackTricks](https://book.hacktricks.xyz/) — <sub>cheatsheet, reference, web, privesc</sub>
 - [revshells.com (Reverse Shell Generator)](https://www.revshells.com/) — <sub>reverse-shell, cheatsheet, online-service, web</sub>
+- [CISA KEV and NVD CVE MCP](https://www.mcpstamp.com/free-servers/cisa-kev-nvd-cve-vulnerability-mcp/) - <sub>vuln-scan, cve, reference, mcp</sub>
 
 ## 🔧 Post exploitation tools
 
