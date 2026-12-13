@@ -152,3 +152,18 @@ def test_project_page_still_opens_normal_links(monkeypatch):
     t.PROJECT_URL = "https://github.com/ffuf/ffuf"
     t.show_project_page()
     assert opened == ["https://github.com/ffuf/ffuf"]
+
+
+@pytest.mark.parametrize("cmd,want", [
+    ("git clone https://github.com/a/b.git", "b"),
+    ("git clone https://github.com/a/b", "b"),
+    ("git clone https://github.com/a/site.github.io.git", "site.github.io"),   # only the suffix goes
+    ("git clone https://github.com/a/b.git;cd b/Setup && ./i.sh", "b"),         # no space before ';'
+    ("git clone https://github.com/a/b.git && cd b", "b"),
+    ("git clone --depth 1 -b dev https://github.com/a/b.git mydir", "mydir"),   # custom target dir
+    ("git clone git@github.com:a/b.git", "b"),
+    ("git clone", None),
+    ("pip install x", None),
+])
+def test_clone_dir(cmd, want):
+    assert core._clone_dir(cmd) == want

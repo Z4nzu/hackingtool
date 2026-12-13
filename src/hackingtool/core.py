@@ -1,5 +1,6 @@
 import logging
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -86,6 +87,43 @@ def _cmd_logger() -> logging.Logger:
         handler.setFormatter(logging.Formatter("%(asctime)s %(message)s"))
         logger.addHandler(handler)
     return logger
+
+
+_CLONE_VALUE_FLAGS = {"-b", "--branch", "--depth", "-c", "--config", "-o", "--origin",
+                      "--reference", "-j", "--jobs", "--filter", "--separate-git-dir"}
+
+
+def _clone_dir(cmd: str) -> str | None:
+    """Directory a ``git clone`` inside *cmd* creates, or None if it has none.
+
+    Looks only at the clone itself (stops at ``;`` ``&&`` ``||`` ``|``), skips
+    flags and their values, honours an explicit target dir, and strips only a
+    trailing ``.git`` (``str.replace`` also ate it mid-name, e.g. ``x.github.io``).
+    """
+    import re
+    import shlex
+
+    if "git clone" not in cmd:
+        return None
+    seg = re.split(r"\s*(?:;|&&|\|\||\|)\s*", cmd[cmd.index("git clone"):], maxsplit=1)[0]
+    try:
+        toks = shlex.split(seg)
+    except ValueError:
+        toks = seg.split()
+    positional, skip = [], False
+    for a in toks[2:]:
+        if skip:
+            skip = False
+        elif a in _CLONE_VALUE_FLAGS:
+            skip = True
+        elif not a.startswith("-"):
+            positional.append(a)
+    if not positional:
+        return None
+    if len(positional) > 1:
+        return positional[1]
+    name = positional[0].rstrip("/").rsplit("/", 1)[-1].rsplit(":", 1)[-1]
+    return name[:-4] if name.endswith(".git") else name or None
 
 
 def _run_shell(cmd: str) -> int:
@@ -463,15 +501,12 @@ class HackingTool:
         failed = False
         for ic in (self.INSTALL_COMMANDS or []):
             if "git clone" in ic:
-                # Extract repo dir name from clone command
-                parts = ic.split()
-                repo_urls = [p for p in parts if p.startswith("http")]
-                if repo_urls:
-                    dirname = repo_urls[0].rstrip("/").rsplit("/", 1)[-1].replace(".git", "")
-                    if os.path.isdir(dirname):
-                        console.print(f"[cyan]→ git -C {dirname} pull[/cyan]")
-                        failed |= _run_shell(f"git -C {dirname} pull") != 0
-                        updated = True
+                dirname = _clone_dir(ic)
+                if dirname and os.path.isdir(dirname):
+                    pull = f"git -C {shlex.quote(dirname)} pull"
+                    console.print(f"[cyan]→ {pull}[/cyan]")
+                    failed |= _run_shell(pull) != 0
+                    updated = True
             elif "pip install" in ic:
                 # Re-run pip install (--upgrade)
                 upgrade_cmd = ic.replace("pip install", "pip install --upgrade")
@@ -500,18 +535,9 @@ class HackingTool:
         """Find the tool's local directory — clone target, pip location, or binary path."""
         # 1. Check git clone target dir
         for ic in (self.INSTALL_COMMANDS or []):
-            if "git clone" in ic:
-                parts = ic.split()
-                # If last arg is not a URL, it's a custom dir name
-                repo_urls = [p for p in parts if p.startswith("http")]
-                if repo_urls:
-                    dirname = repo_urls[0].rstrip("/").rsplit("/", 1)[-1].replace(".git", "")
-                    # Check custom target dir (arg after URL)
-                    url_idx = parts.index(repo_urls[0])
-                    if url_idx + 1 < len(parts):
-                        dirname = parts[url_idx + 1]
-                    if os.path.isdir(dirname):
-                        return os.path.abspath(dirname)
+            dirname = _clone_dir(ic)
+            if dirname and os.path.isdir(dirname):
+                return os.path.abspath(dirname)
 
         # 2. Check binary location via which
         if self.RUN_COMMANDS:
