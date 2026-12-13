@@ -538,7 +538,9 @@ class HackingTool:
         if tool_dir:
             console.print(f"[success]Opening folder: {tool_dir}[/success]")
             console.print("[dim]Type 'exit' to return to hackingtool.[/dim]")
-            os.system(f'cd "{tool_dir}" && $SHELL')
+            # List-form + cwd=: a quote or `$(...)` in the path can't break out of
+            # the command, and an unset $SHELL falls back to /bin/sh.
+            subprocess.run([os.environ.get("SHELL") or "/bin/sh"], cwd=tool_dir, check=False)
         else:
             console.print("[warning]Tool directory not found.[/warning]")
             if self.PROJECT_URL:
