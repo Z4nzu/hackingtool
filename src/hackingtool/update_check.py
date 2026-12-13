@@ -11,6 +11,7 @@ from .constants import REPO_NAME, REPO_OWNER, USER_CONFIG_DIR, VERSION
 _CACHE = USER_CONFIG_DIR / "update_check.json"
 _API = f"https://api.github.com/repos/{REPO_OWNER}/{REPO_NAME}/releases/latest"
 _TTL = 86400   # hit the network at most once a day; otherwise serve the cache
+_FAIL_TTL = 3600   # after a failed fetch (offline, rate limit) retry in an hour, not every launch
 
 _memo_done = False   # process-lifetime memo: the header re-renders every keystroke
 _memo_val: str | None = None
@@ -38,14 +39,21 @@ def _fetch_latest(timeout: float) -> str:
 def _cached_latest(timeout: float) -> str:
     try:
         data = json.loads(_CACHE.read_text())
-        if time.time() - data.get("ts", 0) < _TTL:
+        age = time.time() - data.get("ts", 0)
+        if age < (_TTL if not data.get("failed") else _FAIL_TTL):
             return data.get("latest", "")
     except Exception:
         pass
-    latest = _fetch_latest(timeout)
+    failed = False
+    try:
+        latest = _fetch_latest(timeout)
+    except Exception:
+        # Offline / rate-limited: remember the miss briefly so every launch
+        # doesn't wait out the timeout again.
+        latest, failed = "", True
     try:
         _CACHE.parent.mkdir(parents=True, exist_ok=True)
-        _CACHE.write_text(json.dumps({"ts": time.time(), "latest": latest}))
+        _CACHE.write_text(json.dumps({"ts": time.time(), "latest": latest, "failed": failed}))
     except Exception:
         pass
     return latest
