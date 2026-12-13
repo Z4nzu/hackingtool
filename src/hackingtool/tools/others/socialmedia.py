@@ -1,12 +1,8 @@
-import contextlib
-import os
 import subprocess
 
-from hackingtool.core import HackingTool, HackingToolsCollection, console
+from hackingtool.core import HackingTool, HackingToolsCollection
 
-from rich.panel import Panel
 from rich.prompt import Prompt
-from rich import box
 
 
 class InstaBrute(HackingTool):

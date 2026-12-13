@@ -78,7 +78,7 @@ def main() -> int:
     ap.add_argument("--apply", action="store_true")
     args = ap.parse_args()
 
-    records = json.loads(AUDIT.read_text())
+    records = json.loads(AUDIT.read_text(encoding="utf-8"))
     targets = [r for r in records
                if r["verdict"] in TARGET_VERDICTS and not r["already_archived"]]
 

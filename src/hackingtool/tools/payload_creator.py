@@ -1,4 +1,3 @@
-import os
 import subprocess
 
 from hackingtool.core import HackingTool, HackingToolsCollection, console

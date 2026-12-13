@@ -37,7 +37,7 @@ def _fetch_latest(timeout: float) -> str:
 
 def _cached_latest(timeout: float) -> str:
     try:
-        data = json.loads(_CACHE.read_text())
+        data = json.loads(_CACHE.read_text(encoding="utf-8"))
         if time.time() - data.get("ts", 0) < _TTL:
             return data.get("latest", "")
     except Exception:
@@ -45,7 +45,7 @@ def _cached_latest(timeout: float) -> str:
     latest = _fetch_latest(timeout)
     try:
         _CACHE.parent.mkdir(parents=True, exist_ok=True)
-        _CACHE.write_text(json.dumps({"ts": time.time(), "latest": latest}))
+        _CACHE.write_text(json.dumps({"ts": time.time(), "latest": latest}), encoding="utf-8")
     except Exception:
         pass
     return latest

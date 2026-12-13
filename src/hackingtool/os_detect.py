@@ -40,7 +40,7 @@ def detect() -> OSInfo:
     if system == "linux":
         # Detect WSL
         try:
-            info.is_wsl = "microsoft" in Path("/proc/version").read_text().lower()
+            info.is_wsl = "microsoft" in Path("/proc/version").read_text(encoding="utf-8").lower()
         except (FileNotFoundError, PermissionError):
             pass
 
@@ -48,7 +48,7 @@ def detect() -> OSInfo:
         os_release: dict[str, str] = {}
         for path in ("/etc/os-release", "/usr/lib/os-release"):
             try:
-                for line in Path(path).read_text().splitlines():
+                for line in Path(path).read_text(encoding="utf-8").splitlines():
                     k, _, v = line.partition("=")
                     os_release[k.strip()] = v.strip().strip('"')
                 break

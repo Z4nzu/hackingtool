@@ -15,7 +15,7 @@ STEP_TIMEOUT = 1800  # 30 min per step; ponytail: bump if a step legitimately ru
 
 
 def load_pipeline(name: str) -> dict:
-    return yaml.safe_load((PIPELINES_DIR / f"{name}.yaml").read_text())
+    return yaml.safe_load((PIPELINES_DIR / f"{name}.yaml").read_text(encoding="utf-8"))
 
 
 def _host_of(line: str) -> str:

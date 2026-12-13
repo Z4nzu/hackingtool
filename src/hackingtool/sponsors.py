@@ -45,7 +45,7 @@ def _coerce(entry: dict) -> Sponsor | None:
 
 def _committed() -> list[Sponsor]:
     try:
-        raw = (yaml.safe_load(_YAML.read_text()) or {}).get("sponsors") or []
+        raw = (yaml.safe_load(_YAML.read_text(encoding="utf-8")) or {}).get("sponsors") or []
         return [s for s in (_coerce(e) for e in raw) if s]
     except Exception:
         return []
@@ -65,7 +65,7 @@ def _cached_remote(url: str, timeout: float) -> list:
     """Fresh cache -> serve it; else fetch and rewrite; offline/error -> stale cache for this url, else []."""
     cached: list = []
     try:
-        data = json.loads(_CACHE.read_text())
+        data = json.loads(_CACHE.read_text(encoding="utf-8"))
         if data.get("url") == url:
             cached = data.get("sponsors") or []
             if time.time() - data.get("ts", 0) < _TTL:
@@ -78,7 +78,7 @@ def _cached_remote(url: str, timeout: float) -> list:
         return cached
     try:
         _CACHE.parent.mkdir(parents=True, exist_ok=True)
-        _CACHE.write_text(json.dumps({"ts": time.time(), "url": url, "sponsors": sponsors}))
+        _CACHE.write_text(json.dumps({"ts": time.time(), "url": url, "sponsors": sponsors}), encoding="utf-8")
     except Exception:
         pass
     return sponsors
