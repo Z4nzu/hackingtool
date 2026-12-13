@@ -35,7 +35,7 @@ class Dracnmap(HackingTool):
         "git clone https://github.com/Screetsec/Dracnmap.git",
         "cd Dracnmap && chmod +x dracnmap-v2.2-dracOs.sh  dracnmap-v2.2.sh"
     ]
-    RUN_COMMANDS = ["cd Dracnmap;sudo ./dracnmap-v2.2.sh"]
+    RUN_COMMANDS = ["cd Dracnmap && sudo ./dracnmap-v2.2.sh"]
     PROJECT_URL = "https://github.com/Screetsec/Dracnmap"
 
 
@@ -85,7 +85,7 @@ class RedHawk(HackingTool):
     DESCRIPTION = "All in one tool for Information Gathering and Vulnerability Scanning."
     INSTALL_COMMANDS = [
         "git clone https://github.com/Tuhinshubhra/RED_HAWK.git"]
-    RUN_COMMANDS = ["cd RED_HAWK;php rhawk.php"]
+    RUN_COMMANDS = ["cd RED_HAWK && php rhawk.php"]
     PROJECT_URL = "https://github.com/Tuhinshubhra/RED_HAWK"
 
 
@@ -99,7 +99,7 @@ class ReconSpider(HackingTool):
         "git clone https://github.com/bhavsec/reconspider.git",
         "sudo apt install -y python3 python3-pip && cd reconspider && pip install --user ."
     ]
-    RUN_COMMANDS = ["cd reconspider;python3 reconspider.py"]
+    RUN_COMMANDS = ["cd reconspider && python3 reconspider.py"]
     PROJECT_URL = "https://github.com/bhavsec/reconspider"
 
 
@@ -126,7 +126,7 @@ class Infoga(HackingTool):
         "git clone https://github.com/m4ll0k/Infoga.git",
         "cd Infoga && pip install --user ."
     ]
-    RUN_COMMANDS = ["cd Infoga;python3 infoga.py"]
+    RUN_COMMANDS = ["cd Infoga && python3 infoga.py"]
     PROJECT_URL = "https://github.com/m4ll0k/Infoga"
 
 
@@ -136,7 +136,7 @@ class ReconDog(HackingTool):
     TITLE = "ReconDog"
     DESCRIPTION = "ReconDog Information Gathering Suite"
     INSTALL_COMMANDS = ["git clone https://github.com/s0md3v/ReconDog.git"]
-    RUN_COMMANDS = ["cd ReconDog;sudo python dog"]
+    RUN_COMMANDS = ["cd ReconDog && sudo python dog"]
     PROJECT_URL = "https://github.com/s0md3v/ReconDog"
 
 
@@ -169,7 +169,7 @@ class SecretFinder(HackingTool):
                   "Usage: python SecretFinder.py -h"
     INSTALL_COMMANDS = [
         "git clone https://github.com/m4ll0k/SecretFinder.git secretfinder",
-        "cd secretfinder; sudo pip3 install -r requirements.txt"
+        "cd secretfinder && sudo pip3 install -r requirements.txt"
     ]
     PROJECT_URL = "https://github.com/m4ll0k/SecretFinder"
 
