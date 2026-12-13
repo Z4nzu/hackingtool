@@ -152,3 +152,17 @@ def test_project_page_still_opens_normal_links(monkeypatch):
     t.PROJECT_URL = "https://github.com/ffuf/ffuf"
     t.show_project_page()
     assert opened == ["https://github.com/ffuf/ffuf"]
+
+
+def test_open_folder_uses_cwd_not_shell_string(monkeypatch, tmp_path):
+    # A quote in the path must not be able to inject into a shell command line.
+    calls = []
+    evil = tmp_path / 'x$(touch pwned);y'
+    evil.mkdir()
+    t = core.HackingTool()
+    monkeypatch.setattr(t, "_get_tool_dir", lambda: str(evil))
+    monkeypatch.setattr(core.subprocess, "run", lambda *a, **k: calls.append((a, k)))
+    monkeypatch.setenv("SHELL", "/bin/zsh")
+    t.open_folder()
+    assert calls[0][0][0] == ["/bin/zsh"]
+    assert calls[0][1]["cwd"] == str(evil)
