@@ -98,7 +98,7 @@ def upgrade_commands() -> tuple[str, dict[str, str]]:
         "pipx":   f"pipx upgrade {REPO_NAME}",
         "pip":    f"pip install -U {REPO_NAME}",
         "apt":    f"sudo apt install --only-upgrade {REPO_NAME}",
-        "docker": f"docker pull hardikzinzu/{REPO_NAME}",
+        "docker": f"docker pull ghcr.io/{REPO_OWNER.lower()}/{REPO_NAME}:latest",
         "source": f"git -C {repo} pull",
     }
     return install_method(), cmds

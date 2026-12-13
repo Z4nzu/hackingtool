@@ -198,7 +198,7 @@ gate (lint + tests + catalog validation). See [CONTRIBUTING.md](CONTRIBUTING.md)
 Pull and run the published image:
 
 ```bash
-docker run -it --rm hardikzinzu/hackingtool:latest
+docker run -it --rm ghcr.io/z4nzu/hackingtool:latest
 ```
 
 Or build it locally from a checkout:
