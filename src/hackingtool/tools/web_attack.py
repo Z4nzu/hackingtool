@@ -104,7 +104,7 @@ class Dirb(HackingTool):
     )
     INSTALL_COMMANDS = [
         "git clone https://gitlab.com/kalilinux/packages/dirb.git",
-        "cd dirb;sudo bash configure;make"
+        "cd dirb && sudo bash configure;make"
     ]
     PROJECT_URL = "https://gitlab.com/kalilinux/packages/dirb"
 

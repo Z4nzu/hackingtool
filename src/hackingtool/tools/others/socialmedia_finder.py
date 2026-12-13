@@ -60,7 +60,7 @@ class Sherlock(HackingTool):
                   "\t >>python3 sherlock --help"
     INSTALL_COMMANDS = [
         "git clone https://github.com/sherlock-project/sherlock.git",
-        "cd sherlock;sudo python3 -m pip install -r requirements.txt"
+        "cd sherlock && sudo python3 -m pip install -r requirements.txt"
     ]
     PROJECT_URL = "https://github.com/sherlock-project/sherlock"
 

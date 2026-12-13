@@ -23,7 +23,7 @@ class Apk2Gold(HackingTool):
     DESCRIPTION = "Apk2Gold is a CLI tool for decompiling Android apps to Java"
     INSTALL_COMMANDS = [
         "git clone https://github.com/lxdvs/apk2gold.git",
-        "cd apk2gold;sudo bash make.sh"
+        "cd apk2gold && sudo bash make.sh"
     ]
     PROJECT_URL = "https://github.com/lxdvs/apk2gold "
 
