@@ -1,6 +1,5 @@
-import os
 
-from hackingtool.core import HackingTool, HackingToolsCollection, console
+from hackingtool.core import HackingTool, HackingToolsCollection
 
 
 class Autophisher(HackingTool):

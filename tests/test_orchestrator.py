@@ -47,7 +47,7 @@ def test_run_pipeline_skips_missing_tool(tmp_path, monkeypatch):
     monkeypatch.setattr(orchestrator.shutil, "which", lambda t: None)  # nothing installed
     result = orchestrator.run_pipeline(e, "recon")
     assert result == []
-    assert "not installed" in e.log_file.read_text()
+    assert "not installed" in e.log_file.read_text(encoding="utf-8")
 
 def test_scope_out_host_not_forwarded(tmp_path, monkeypatch):
     _root(tmp_path, monkeypatch)
@@ -69,4 +69,4 @@ def test_scope_out_host_not_forwarded(tmp_path, monkeypatch):
     # subfinder discovered admin (excluded) + good; only good should be piped to httpx
     assert "admin.example.com" not in captured["httpx"]
     assert "good.example.com" in captured["httpx"]
-    assert "scope-out" in e.log_file.read_text()
+    assert "scope-out" in e.log_file.read_text(encoding="utf-8")

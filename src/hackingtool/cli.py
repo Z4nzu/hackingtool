@@ -21,15 +21,12 @@ import webbrowser
 from itertools import zip_longest
 from pathlib import Path
 
-from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 from rich.prompt import Confirm
-from rich.align import Align
 from rich.text import Text
 from rich import box
 from rich.rule import Rule
-from rich.columns import Columns
 
 from hackingtool.core import HackingToolsCollection, ask, clear_screen, console
 from hackingtool.constants import VERSION_DISPLAY, REPO_WEB_URL, USER_CONFIG_DIR
@@ -749,7 +746,7 @@ def _build_arg_parser() -> argparse.ArgumentParser:
 def _load_targets(spec: str) -> list[str]:
     p = Path(spec)
     if p.is_file():
-        return [ln.strip() for ln in p.read_text().splitlines() if ln.strip()]
+        return [ln.strip() for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip()]
     return [spec]
 
 
@@ -788,7 +785,7 @@ def _run_headless(args) -> None:
             console.print("[yellow]No local model reachable (Ollama at :11434) — "
                           "skipping AI summary.[/yellow]")
         else:
-            (e.workspace / "summary.md").write_text(summary)
+            (e.workspace / "summary.md").write_text(summary, encoding="utf-8")
             console.print(f"[green]AI summary ->[/green] {e.workspace / 'summary.md'}")
 
     if args.ai_report:

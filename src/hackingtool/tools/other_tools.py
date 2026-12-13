@@ -1,7 +1,6 @@
-import os
 import subprocess
 
-from hackingtool.core import HackingTool, HackingToolsCollection, console
+from hackingtool.core import HackingTool, HackingToolsCollection
 from hackingtool.tools.others.android_attack import AndroidAttackTools
 from hackingtool.tools.others.email_verifier import EmailVerifyTools
 from hackingtool.tools.others.hash_crack import HashCrackingTools
@@ -13,7 +12,6 @@ from hackingtool.tools.others.socialmedia_finder import SocialMediaFinderTools
 from hackingtool.tools.others.web_crawling import WebCrawlingTools
 from hackingtool.tools.others.wifi_jamming import WifiJammingTools
 
-from rich.panel import Panel
 from rich.prompt import Prompt
 
 
@@ -26,7 +24,6 @@ class HatCloud(HackingTool):
 
     def run(self):
         from hackingtool.config import get_tools_dir
-        from rich.prompt import Prompt
         site = Prompt.ask("Enter Site")
         # Bug 3 fix: os.chdir() replaced with cwd= parameter
         subprocess.run(

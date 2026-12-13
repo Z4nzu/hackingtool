@@ -135,7 +135,7 @@ def _audit(workspace: Path, msg: str) -> None:
     """Append one UTC-timestamped line to the goal's run.log. Never raises."""
     try:
         stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
-        with (workspace / "run.log").open("a") as fh:
+        with (workspace / "run.log").open("a", encoding="utf-8") as fh:
             fh.write(f"{stamp} {msg}\n")
     except OSError:
         pass
@@ -154,7 +154,7 @@ def _run_step(step: Step, n: int, total: int, workspace: Path) -> None:
     try:
         # ponytail: capture-then-print; switch to Popen line-streaming if long tools feel laggy.
         proc = subprocess.run(step.argv, cwd=str(workspace), capture_output=True,
-                              text=True, timeout=STEP_TIMEOUT, check=False)
+                              text=True, encoding="utf-8", errors="replace", timeout=STEP_TIMEOUT, check=False)
     except subprocess.TimeoutExpired:
         console.print(f"[error]✗ step {n} timed out after {STEP_TIMEOUT}s[/error]")
         _audit(workspace, f"step {n} TIMEOUT after {STEP_TIMEOUT}s")
@@ -173,7 +173,7 @@ def _run_step(step: Step, n: int, total: int, workspace: Path) -> None:
         console.print(f"[success]✓ step {n} done[/success]")
         _audit(workspace, f"step {n} exit 0")
     try:
-        (workspace / f"step-{n}-{_slug(step.tool)}.txt").write_text(proc.stdout or "")
+        (workspace / f"step-{n}-{_slug(step.tool)}.txt").write_text(proc.stdout or "", encoding="utf-8")
     except OSError as exc:
         console.print(f"[error]✗ step {n} failed to write output: {escape(str(exc))}[/error]")
 
@@ -222,7 +222,7 @@ def run(objective: str, ctx=None) -> None:
             "steps": [{"tool": s.tool, "argv": s.argv, "why": s.why,
                        "installed": s.installed, "install": s.install_hint}
                       for s in plan_.steps],
-        }, indent=2))
+        }, indent=2), encoding="utf-8")
     except OSError:
         pass
     _audit(workspace, f"authorized target={plan_.target or '(unspecified)'} objective={objective!r}")

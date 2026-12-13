@@ -1,8 +1,6 @@
 import subprocess
-from hackingtool.core import HackingTool, HackingToolsCollection, console
+from hackingtool.core import HackingTool, HackingToolsCollection
 
-from rich.panel import Panel
-from rich.prompt import Prompt
 
 
 class Web2Attack(HackingTool):

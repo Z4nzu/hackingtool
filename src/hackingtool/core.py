@@ -2,7 +2,6 @@ import logging
 import os
 import shutil
 import subprocess
-import sys
 import webbrowser
 from collections.abc import Callable
 from functools import lru_cache
@@ -17,8 +16,7 @@ from rich.theme import Theme
 from rich.traceback import install
 
 from hackingtool.constants import (
-    THEME_PRIMARY, THEME_BORDER, THEME_ACCENT,
-    THEME_SUCCESS, THEME_ERROR, THEME_WARNING,
+    THEME_PRIMARY, THEME_SUCCESS, THEME_ERROR, THEME_WARNING,
     THEME_DIM, THEME_ARCHIVED, THEME_URL,
 )
 

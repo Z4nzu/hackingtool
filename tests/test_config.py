@@ -57,7 +57,7 @@ def test_ensure_user_files_scaffolds(tmp_cfg):
     assert tmp_cfg.exists()                       # config.json from defaults
     env = tmp_cfg.parent / ".env"
     assert env.exists()
-    body = env.read_text()
+    body = env.read_text(encoding="utf-8")
     # Security: the template must NEVER ship an active secret — every AI-key
     # line stays commented out.
     for line in body.splitlines():
@@ -74,25 +74,25 @@ def test_set_ai_key_writes_env_not_config(tmp_cfg, monkeypatch):
 
     ok, _ = config.set_ai_key("sk-ant-real-123")
     assert ok
-    body = env.read_text()
+    body = env.read_text(encoding="utf-8")
     assert "HACKINGTOOL_AI_KEY=sk-ant-real-123" in body        # written, uncommented
     assert "HACKINGTOOL_AI_MODEL=claude-x" in body             # other lines preserved
     assert stat.S_IMODE(env.stat().st_mode) == 0o600           # owner-only
     assert config.ai_key() == "sk-ant-real-123"                # live in-process, no restart
-    assert not tmp_cfg.exists() or "sk-ant-real-123" not in tmp_cfg.read_text()  # never in config.json
+    assert not tmp_cfg.exists() or "sk-ant-real-123" not in tmp_cfg.read_text(encoding="utf-8")  # never in config.json
 
     ok, _ = config.set_ai_key("")                              # clearing re-hides + unsets
     assert ok and config.ai_key() == ""
-    assert "sk-ant-real-123" not in env.read_text()
+    assert "sk-ant-real-123" not in env.read_text(encoding="utf-8")
 
 
 def test_ensure_user_files_never_overwrites(tmp_cfg):
-    tmp_cfg.write_text('{"theme": "cyan"}')       # pre-existing, hand-edited
+    tmp_cfg.write_text('{"theme": "cyan"}', encoding="utf-8")       # pre-existing, hand-edited
     env = tmp_cfg.parent / ".env"
-    env.write_text("# HACKINGTOOL_AI_KEY=sk-real-key\n")
+    env.write_text("# HACKINGTOOL_AI_KEY=sk-real-key\n", encoding="utf-8")
     config.ensure_user_files()
-    assert '"cyan"' in tmp_cfg.read_text()         # config untouched
-    assert env.read_text() == "# HACKINGTOOL_AI_KEY=sk-real-key\n"
+    assert '"cyan"' in tmp_cfg.read_text(encoding="utf-8")         # config untouched
+    assert env.read_text(encoding="utf-8") == "# HACKINGTOOL_AI_KEY=sk-real-key\n"
 
 
 def test_allowed_values():

@@ -97,7 +97,7 @@ def load_token() -> str | None:
         return tok.strip()
     tok_file = ROOT / "scripts" / ".github_token"
     if tok_file.exists():
-        return tok_file.read_text().strip() or None
+        return tok_file.read_text(encoding="utf-8").strip() or None
     return None
 
 
@@ -179,7 +179,7 @@ def main() -> int:
 
     cache: dict = {}
     if CACHE_FILE.exists() and not args.refresh:
-        cache = json.loads(CACHE_FILE.read_text())
+        cache = json.loads(CACHE_FILE.read_text(encoding="utf-8"))
         # Drop any rate-limit misses that were cached by older buggy runs.
         poisoned = [k for k, v in cache.items() if v.get("status") in (403, 429)]
         for k in poisoned:
@@ -204,7 +204,7 @@ def main() -> int:
         fetched += 1
         if not token:
             time.sleep(0.3)  # be polite when anon
-    CACHE_FILE.write_text(json.dumps(cache, indent=2, sort_keys=True))
+    CACHE_FILE.write_text(json.dumps(cache, indent=2, sort_keys=True), encoding="utf-8")
     print(f"Fetched {fetched} new; {len(cache)} cached; {len(repos) - len(cache)} still unfetched.")
 
     # Classify + assemble
@@ -224,7 +224,7 @@ def main() -> int:
     for r in results:
         counts[r["verdict"]] = counts.get(r["verdict"], 0) + 1
 
-    REPORT_JSON.write_text(json.dumps(results, indent=2))
+    REPORT_JSON.write_text(json.dumps(results, indent=2), encoding="utf-8")
 
     lines = [f"# Tool-List Curation Audit — {datetime.now().strftime('%Y-%m-%d')}", "",
              f"Parsed **{len(records)}** tools with a PROJECT_URL across "
@@ -253,7 +253,7 @@ def main() -> int:
         lines.append(f"| {r['verdict']} | {r['title']} | {r['category']} | "
                      f"{r['project_repo'] or r['project_url']} | {r['reason']} | {r['file']} |")
     lines.append("")
-    REPORT_MD.write_text("\n".join(lines))
+    REPORT_MD.write_text("\n".join(lines), encoding="utf-8")
 
     print("\n" + " · ".join(f"{v}:{counts[v]}" for v in order if counts.get(v)))
     print(f"Report → {REPORT_MD.relative_to(ROOT)}  |  {REPORT_JSON.relative_to(ROOT)}")

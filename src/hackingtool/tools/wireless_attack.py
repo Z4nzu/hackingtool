@@ -1,4 +1,3 @@
-from rich.prompt import Prompt
 
 from hackingtool.core import HackingTool, HackingToolsCollection, console
 

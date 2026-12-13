@@ -238,13 +238,13 @@ def main() -> int:
           f"{len(fresh)} new to look at.")
 
     # 3) fetch metadata (cached)
-    cache: dict = json.loads(CACHE_FILE.read_text()) if CACHE_FILE.exists() else {}
+    cache: dict = json.loads(CACHE_FILE.read_text(encoding="utf-8")) if CACHE_FILE.exists() else {}
     for i, repo in enumerate(fresh, 1):
         if repo not in cache:
             cache[repo] = fetch_meta(repo, token)
             if cache[repo].get("status") != 200:
                 print(f"  [{i}/{len(fresh)}] {repo}: status {cache[repo].get('status')}")
-    CACHE_FILE.write_text(json.dumps(cache, indent=2, sort_keys=True))
+    CACHE_FILE.write_text(json.dumps(cache, indent=2, sort_keys=True), encoding="utf-8")
 
     # 4) keep live, maintained, popular-enough; rank by stars
     rows = []
@@ -280,7 +280,7 @@ def main() -> int:
            "  commands from each tool's docs. Do not fabricate flags.",
            "- ⚠stale = no push in "
            f"{args.stale_years}y+; weigh before adding.", ""]
-    REPORT_MD.write_text("\n".join(md))
+    REPORT_MD.write_text("\n".join(md), encoding="utf-8")
 
     stubs = ["# DRAFT candidate catalog entries from scripts/discover_tools.py — NOT loaded.",
              "# Hand-curate the ones worth adding into the right catalog/<category>.yaml:",
@@ -289,7 +289,7 @@ def main() -> int:
              "tools:"]
     for r in rows:
         stubs.append(_stub(r, r["sugg"]))
-    STUBS_YAML.write_text("\n".join(stubs))
+    STUBS_YAML.write_text("\n".join(stubs), encoding="utf-8")
 
     print(f"\nReport → {REPORT_MD.relative_to(ROOT)}")
     print(f"Draft stubs → {STUBS_YAML.relative_to(ROOT)}  ({len(rows)} entries)")

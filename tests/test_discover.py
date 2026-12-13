@@ -134,7 +134,7 @@ def test_generated_owners_file_is_current():
     sys.path.insert(0, "scripts")
     import gen_catalog_owners as gen
     from pathlib import Path
-    assert gen.render(gen.collect()) == Path(gen.OUT).read_text()
+    assert gen.render(gen.collect()) == Path(gen.OUT).read_text(encoding="utf-8")
 
 
 def test_known_good_owners_are_present():
@@ -438,7 +438,7 @@ def test_find_survives_a_foreign_shaped_cache_file(tmp_path, monkeypatch, bad_pa
     not raise AttributeError out of find()."""
     import json
     cache_file = tmp_path / "cache.json"
-    cache_file.write_text(json.dumps(bad_payload))
+    cache_file.write_text(json.dumps(bad_payload), encoding="utf-8")
     monkeypatch.setattr(discover, "_cache_path", lambda query: cache_file)
     monkeypatch.setattr(discover, "_fetch", lambda url: pytest.fail("cache hit, no network"))
     res = discover.find("subdomain enumeration")
@@ -542,7 +542,7 @@ def test_saved_entry_has_no_executable_fields(tmp_path, monkeypatch):
                       archived=False, fork=False, license="MIT", language="Go",
                       topics=["fuzzing"], owner="ffuf", owner_type="User")
     path = discover.save_repo(r, ["fuzzing", "web"])
-    data = yaml.safe_load(path.read_text())
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
     entry = data["tools"][0]
     assert "install" not in entry, "discovered entries must never be installable"
     assert "run" not in entry
@@ -556,7 +556,7 @@ def test_saved_description_is_sanitized(tmp_path, monkeypatch):
                       url="https://github.com/x/y", stars=1, forks=0,
                       pushed_at="", created_at="", archived=False, fork=False,
                       license="", language="", topics=[], owner="x", owner_type="User")
-    entry = yaml.safe_load(discover.save_repo(r, ["web"]).read_text())["tools"][0]
+    entry = yaml.safe_load(discover.save_repo(r, ["web"]).read_text(encoding="utf-8"))["tools"][0]
     assert "\x1b" not in entry["description"] and "\x00" not in entry["description"]
 
 
@@ -568,7 +568,7 @@ def test_saving_twice_does_not_duplicate(tmp_path, monkeypatch):
                       owner_type="User")
     discover.save_repo(r, ["web"])
     path = discover.save_repo(r, ["web"])
-    assert len(yaml.safe_load(path.read_text())["tools"]) == 1
+    assert len(yaml.safe_load(path.read_text(encoding="utf-8"))["tools"]) == 1
 
 
 _SAVE_REPO = dict(
@@ -590,23 +590,23 @@ def test_save_repo_never_raises_on_unwritable_dir(tmp_path, monkeypatch):
 def test_save_repo_recovers_from_non_dict_top_level(tmp_path, monkeypatch):
     """found.yaml whose top level is a list must not raise AttributeError."""
     path = tmp_path / "found.yaml"
-    path.write_text(yaml.safe_dump(["not", "a", "dict"]))
+    path.write_text(yaml.safe_dump(["not", "a", "dict"]), encoding="utf-8")
     monkeypatch.setattr(discover, "_found_path", lambda: path)
     r = discover.Repo(**_SAVE_REPO)
     saved = discover.save_repo(r, ["web"])
     assert saved is not None
-    assert yaml.safe_load(saved.read_text())["tools"][0]["project_url"] == r.url
+    assert yaml.safe_load(saved.read_text(encoding="utf-8"))["tools"][0]["project_url"] == r.url
 
 
 def test_save_repo_recovers_from_non_list_tools(tmp_path, monkeypatch):
     """A found.yaml with `tools: not-a-list` must not raise AttributeError."""
     path = tmp_path / "found.yaml"
-    path.write_text(yaml.safe_dump({"category": {"title": "x"}, "tools": "not-a-list"}))
+    path.write_text(yaml.safe_dump({"category": {"title": "x"}, "tools": "not-a-list"}), encoding="utf-8")
     monkeypatch.setattr(discover, "_found_path", lambda: path)
     r = discover.Repo(**_SAVE_REPO)
     saved = discover.save_repo(r, ["web"])
     assert saved is not None
-    assert yaml.safe_load(saved.read_text())["tools"][0]["project_url"] == r.url
+    assert yaml.safe_load(saved.read_text(encoding="utf-8"))["tools"][0]["project_url"] == r.url
 
 
 def test_run_reports_save_failure_instead_of_claiming_success(capsys, monkeypatch, tmp_path):
@@ -625,7 +625,7 @@ def test_run_reports_save_failure_instead_of_claiming_success(capsys, monkeypatc
 
 def test_malformed_user_catalog_does_not_break_the_shipped_catalog(tmp_path):
     from hackingtool import registry
-    (tmp_path / "found.yaml").write_text("{ this is not: valid: yaml: [[[")
+    (tmp_path / "found.yaml").write_text("{ this is not: valid: yaml: [[[", encoding="utf-8")
     reg = registry.load(user_dir=tmp_path)
     assert reg.categories, "shipped catalog must still load"
 
