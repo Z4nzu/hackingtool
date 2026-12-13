@@ -152,3 +152,13 @@ def test_project_page_still_opens_normal_links(monkeypatch):
     t.PROJECT_URL = "https://github.com/ffuf/ffuf"
     t.show_project_page()
     assert opened == ["https://github.com/ffuf/ffuf"]
+
+
+def test_ai_command_display_survives_rich_markup(monkeypatch, capsys):
+    # A command with a "[/x]" used to raise MarkupError when printed in the panel.
+    import hackingtool.ai_command as ai_command
+    t = core.HackingTool()
+    t.TITLE = "T"
+    t.USAGE = [("x", "tool -u [/x]")]
+    monkeypatch.setattr(ai_command, "build_command", lambda *a: ("ai", "tool -u http://h/?a=[/x]"))
+    t._ai_command("anything")           # must not raise
