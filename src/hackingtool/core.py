@@ -10,6 +10,7 @@ from platform import system
 
 from rich import box
 from rich.console import Console
+from rich.markup import escape
 from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
@@ -263,6 +264,7 @@ class HackingTool:
             ))
             return
         source, command = result
+        command = escape(command)      # model output / USAGE may contain "[...]": not rich markup
         if source == "curated":
             console.print(Panel(f"[bold white]{command}[/bold white]",
                                 title="[success]✔ Curated command[/success]",
