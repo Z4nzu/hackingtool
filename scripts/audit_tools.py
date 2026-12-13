@@ -34,7 +34,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TOOLS_DIR = ROOT / "tools"
+TOOLS_DIR = ROOT / "src" / "hackingtool" / "tools"
 CACHE_FILE = ROOT / "scripts" / ".audit_cache.json"
 REPORT_MD = ROOT / "scripts" / "tool_audit_report.md"
 REPORT_JSON = ROOT / "scripts" / "tool_audit.json"
