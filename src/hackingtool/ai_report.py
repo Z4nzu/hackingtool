@@ -49,7 +49,19 @@ _SYSTEM = charter() + "\n\n" + (
     "generic Remediation for that finding's class.\n"
 )
 
-_URL_HOST = re.compile(r"https?://([^\s/)\]:]+)", re.IGNORECASE)   # capture the host of a URL
+# The URL authority ends at / ? # \ (browsers treat \ as /), so stop there: otherwise
+# "https://evil.com#.a.example.com" read as one host that ends in an in-scope name.
+_URL_AUTHORITY = re.compile(r"https?://([^\s/?#\\)\]]+)", re.IGNORECASE)
+
+
+def _url_hosts(text: str) -> set[str]:
+    """Lower-cased real hosts of every http(s) URL in ``text`` (userinfo and port dropped)."""
+    hosts = set()
+    for auth in _URL_AUTHORITY.findall(text):
+        host = auth.rsplit("@", 1)[-1].split(":", 1)[0].lower()
+        if host:
+            hosts.add(host)
+    return hosts
 
 
 def _pipelines(e: Engagement) -> list[str]:
@@ -87,7 +99,7 @@ def _ungrounded_hosts(draft: str, allowed: set[str]) -> list[str]:
     injection/hallucination signal, not a proof; the deterministic appendix is
     the real anchor, so misses are cheap and false alarms are the thing to avoid.
     """
-    hosts = {h.lower() for h in _URL_HOST.findall(draft)}
+    hosts = _url_hosts(draft)
     bad = [h for h in hosts
            if not any(h == a or h.endswith("." + a) or a.endswith("." + h)
                       for a in allowed)]
