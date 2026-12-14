@@ -82,8 +82,8 @@ def _byo_key(prompt: str) -> str | None:
             data = json.loads(resp.read())
         content = data["choices"][0]["message"]["content"]
         return content if isinstance(content, str) else None   # null/tool-call content → None
-    except (urllib.error.URLError, OSError, ValueError, KeyError, IndexError):
-        return None
+    except (urllib.error.URLError, OSError, ValueError, KeyError, IndexError, TypeError):
+        return None   # TypeError: 200 with "choices": null / a non-object body
 
 
 def ask(prompt: str) -> str | None:
@@ -141,7 +141,7 @@ def _probe_byo() -> tuple[bool, str]:
         return False, f"HTTP {e.code} from {url} — {e.read().decode(errors='replace')[:200]}"
     except (urllib.error.URLError, OSError) as e:
         return False, f"cannot reach {url} — {e}"
-    except (ValueError, KeyError, IndexError) as e:
+    except (ValueError, KeyError, IndexError, TypeError) as e:
         return False, f"unexpected response from {url} — {e}"
 
 

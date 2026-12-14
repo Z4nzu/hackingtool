@@ -91,3 +91,29 @@ def test_test_connection_surfaces_http_error(monkeypatch):
     monkeypatch.setattr(ai_recommend.urllib.request, "urlopen", _raise)
     ok, detail = ai_recommend.test_connection()
     assert not ok and "401" in detail
+
+
+import io
+import json
+import pytest
+
+
+class _Resp(io.BytesIO):
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+@pytest.mark.parametrize("body", [{"choices": None}, [], {"choices": [None]}, {"choices": "x"}])
+def test_malformed_200_reply_degrades_not_crashes(monkeypatch, body):
+    # A proxy can answer 200 with a body that isn't the OpenAI shape. That used to
+    # raise TypeError out of ask() instead of falling back / returning None.
+    monkeypatch.setattr(ai_recommend.config, "ai_base_url", lambda: "http://x/v1")
+    monkeypatch.setattr(ai_recommend.config, "ai_key", lambda: "k")
+    monkeypatch.setattr(ai_recommend.urllib.request, "urlopen",
+                        lambda *a, **k: _Resp(json.dumps(body).encode()))
+    assert ai_recommend._byo_key("hi") is None
+    ok, detail = ai_recommend._probe_byo()
+    assert ok is False and "unexpected response" in detail
