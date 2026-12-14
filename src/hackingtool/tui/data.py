@@ -45,7 +45,7 @@ def tools_in(cat_index: int) -> list[ToolRow]:
     rows = []
     for j, t in enumerate(_active_tools(cat_index)):
         try:
-            installed = bool(t.is_installed())
+            installed = bool(t.is_installed)       # a @property on HackingTool, not a method
         except Exception:
             installed = False
         rows.append(ToolRow(

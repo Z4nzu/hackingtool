@@ -67,7 +67,7 @@ class ToolScreen(HTScreen):
                 self.app.bell()
         # reflect the tool's new install state in the detail line
         try:
-            self._row.installed = bool(self._row.obj.is_installed())
+            self._row.installed = bool(self._row.obj.is_installed)   # property, not a method
         except Exception:
             pass
         self.query_one("#tool-detail", Static).update(self._detail_text())
