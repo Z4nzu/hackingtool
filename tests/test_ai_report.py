@@ -71,3 +71,25 @@ def test_groundedness_flags_foreign_host(tmp_path, monkeypatch):
 
 def test_demo_selfcheck_passes():
     ai_report.demo()
+
+
+import pytest
+
+
+@pytest.mark.parametrize("url", [
+    "https://evil.com#.a.example.com/x",      # fragment hides the real host behind an in-scope suffix
+    "https://evil.com?.a.example.com",        # same via query
+    "https://evil.com\\.a.example.com",       # browsers treat \ as /
+    "https://a.example.com@evil.com/x",       # in-scope name is only userinfo
+])
+def test_url_tricks_cannot_pass_groundedness(url):
+    assert ai_report._ungrounded_hosts(f"see {url}", {"a.example.com"}) == ["evil.com"]
+
+
+@pytest.mark.parametrize("url", [
+    "https://a.example.com:8080/p",
+    "https://sub.a.example.com/x.",
+    "https://evil.com:80@a.example.com/",     # real host is the in-scope one
+])
+def test_legit_urls_still_grounded(url):
+    assert ai_report._ungrounded_hosts(f"see {url}", {"a.example.com"}) == []
