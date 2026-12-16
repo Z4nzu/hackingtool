@@ -1,3 +1,5 @@
+import pytest
+
 import hackingtool.engagement as engagement
 from hackingtool.engagement import Engagement
 
@@ -43,3 +45,14 @@ def test_log_appends(tmp_path, monkeypatch):
     e = engagement.create("acme")
     e.log("hello")
     assert "hello" in e.log_file.read_text()
+
+
+def test_failed_run_save_leaves_history_unchanged(tmp_path, monkeypatch):
+    _root(tmp_path, monkeypatch)
+    e = engagement.create("acme")
+    e.add_run({"at": "first"})
+    with pytest.raises(TypeError):
+        e.add_run({"at": object()})  # JSON serialization fails
+    assert e.runs == [{"at": "first"}]
+    e.add_run({"at": "second"})
+    assert engagement.load("acme").runs == [{"at": "first"}, {"at": "second"}]
