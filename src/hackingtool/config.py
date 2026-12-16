@@ -27,17 +27,20 @@ def _load_env() -> None:
 _load_env()
 
 
-def load() -> dict[str, Any]:
-    """Load config from disk, merging with defaults for any missing keys."""
-    if USER_CONFIG_FILE.exists():
-        try:
-            on_disk = json.loads(USER_CONFIG_FILE.read_text(encoding="utf-8"))
-            if not isinstance(on_disk, dict):          # e.g. [], "x", 42 — not a config object
-                raise ValueError("config.json is not a JSON object")
-            return {**DEFAULT_CONFIG, **on_disk}
-        except (ValueError, OSError) as exc:           # ValueError covers JSONDecodeError
-            logger.warning("Config file unreadable (%s), using defaults.", exc)
-    return dict(DEFAULT_CONFIG)
+def load(*, strict: bool = False) -> dict[str, Any]:
+    """Merge defaults with saved settings. Use strict mode before editing."""
+    try:
+        on_disk = json.loads(USER_CONFIG_FILE.read_text(encoding="utf-8"))
+        if not isinstance(on_disk, dict):
+            raise ValueError("config.json is not a JSON object")
+        return {**DEFAULT_CONFIG, **on_disk}
+    except FileNotFoundError:
+        return dict(DEFAULT_CONFIG)
+    except (ValueError, OSError) as exc:
+        if strict:
+            raise
+        logger.warning("Config file unreadable (%s), using defaults.", exc)
+        return dict(DEFAULT_CONFIG)
 
 
 def save(cfg: dict[str, Any]) -> None:
@@ -171,7 +174,10 @@ def set_value(key: str, value: str) -> tuple[bool, str]:
             allowed = ", ".join(sorted(_ENUMS[resolved]))
             return False, f"'{resolved}' must be one of: {allowed} (got '{value}')."
         coerced = low
-    cfg = load()
+    try:
+        cfg = load(strict=True)
+    except (ValueError, OSError):
+        return False, "Unable to read config.json. Check the file before changing settings."
     cfg[resolved] = coerced
     try:
         save(cfg)
