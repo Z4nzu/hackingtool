@@ -33,6 +33,7 @@ from hackingtool.ai_recommend import ask
 from hackingtool.engagement import Engagement
 from hackingtool.findings import Finding, load_findings
 from hackingtool.report import render_report
+from hackingtool.storage import write_text
 from hackingtool.skill import charter, clean, sanitize, wrap_untrusted
 
 # The persona, safety contract, and <scan_data> injection rule now come from the
@@ -121,7 +122,7 @@ def draft_report(e: Engagement) -> Path | None:
     out = (f"# Engagement: {e.name} — Report (AI DRAFT)\n\n{banner}\n"
            f"{narrative}\n\n---\n\n## Appendix — Verified findings\n\n"
            f"{render_report(e, findings)}\n")
-    e.report_draft_file.write_text(out)
+    write_text(e.report_draft_file, out)
     return e.report_draft_file
 
 

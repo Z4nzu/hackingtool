@@ -1,5 +1,8 @@
+import pytest
+
 import hackingtool.ai_report as ai_report
 import hackingtool.engagement as engagement
+import hackingtool.report as report
 from hackingtool.findings import Finding, save_findings
 
 
@@ -16,6 +19,22 @@ def _engagement_with_finding(tmp_path, monkeypatch):
                 "high", "nuclei", {"template_id": "exposed-git"}, "raw", "T"),
     ])
     return e
+
+
+@pytest.mark.parametrize("draft", [False, True])
+def test_failed_export_preserves_previous_report(tmp_path, monkeypatch, draft):
+    e = _engagement_with_finding(tmp_path, monkeypatch)
+    path = e.report_draft_file if draft else e.report_file
+    path.write_bytes(b"previous report")
+    # An unpaired surrogate cannot be encoded as UTF-8.
+    if draft:
+        monkeypatch.setattr(ai_report, "ask", lambda prompt: "draft")
+        monkeypatch.setattr(ai_report, "render_report", lambda *args: "\ud800")
+    else:
+        monkeypatch.setattr(report, "render_report", lambda *args: "\ud800")
+    with pytest.raises(UnicodeEncodeError):
+        (ai_report.draft_report if draft else report.generate_report)(e)
+    assert path.read_bytes() == b"previous report"
 
 
 def test_no_findings_returns_none(tmp_path, monkeypatch):
