@@ -78,5 +78,15 @@ def test_no_network_by_default(monkeypatch):
     assert isinstance(sp.load(), list)   # no exception, no network
 
 
+def test_load_keeps_first_entry_per_url(monkeypatch):
+    local = Sponsor("Local", "https://local.example")
+    remote = Sponsor("Remote", "https://remote.example")
+    monkeypatch.setattr(sp, "_committed", lambda: [local, Sponsor("Copy", local.url)])
+    monkeypatch.setattr(sp, "_remote", lambda: [
+        Sponsor("Override", local.url), remote, Sponsor("Duplicate", remote.url),
+    ])
+    assert sp.load() == [local, remote]
+
+
 def test_sponsor_cta():
     assert sp.sponsor_cta() == "https://github.com/sponsors/Z4nzu"
