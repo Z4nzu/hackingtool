@@ -18,7 +18,7 @@ _TIERS = {"gold", "silver", "bronze"}
 _WEIGHTS = {"gold": 3, "silver": 2, "bronze": 1}
 _CTA = "https://github.com/sponsors/Z4nzu"
 
-_featured_memo: list["Sponsor"] | None = None   # pick once per process; banner re-renders a lot
+_featured_memo: dict[int, list["Sponsor"]] = {}
 
 
 @dataclass
@@ -110,9 +110,10 @@ def load() -> list[Sponsor]:
 
 def featured(n: int = 1, seed: int | None = None) -> list[Sponsor]:
     """Up to n sponsors, tier-weighted, sampled without replacement. Memoized per process (seed=None); seed is for tests."""
-    global _featured_memo
-    if seed is None and _featured_memo is not None:
-        return _featured_memo
+    if n <= 0:
+        return []
+    if seed is None and n in _featured_memo:
+        return _featured_memo[n].copy()
     pool = list(load())   # copy: sampling pops from it
     rng = random.Random(seed)
     weights = [_WEIGHTS.get(s.tier, 1) for s in pool]
@@ -122,7 +123,7 @@ def featured(n: int = 1, seed: int | None = None) -> list[Sponsor]:
         picked.append(pool.pop(i))
         weights.pop(i)
     if seed is None:
-        _featured_memo = picked
+        _featured_memo[n] = picked.copy()
     return picked
 
 
