@@ -86,6 +86,31 @@ def test_set_ai_key_writes_env_not_config(tmp_cfg, monkeypatch):
     assert "sk-ant-real-123" not in env.read_text()
 
 
+def test_failed_key_save_preserves_env(tmp_cfg, monkeypatch):
+    env = tmp_cfg.parent / ".env"
+    original = b"OTHER=keep\nHACKINGTOOL_AI_KEY=previous\n"
+    env.write_bytes(original)
+    monkeypatch.setenv("HACKINGTOOL_AI_KEY", "previous")
+    ok, _ = config.set_ai_key("invalid\ud800")
+    assert not ok
+    assert env.read_bytes() == original
+    assert config.ai_key() == "previous"
+
+
+def test_key_save_preserves_env_symlink(tmp_cfg, monkeypatch):
+    monkeypatch.delenv("HACKINGTOOL_AI_KEY", raising=False)
+    env = tmp_cfg.parent / ".env"
+    target = tmp_cfg.parent / "shared.env"
+    target.write_bytes(b"OTHER=keep\n")
+    try:
+        env.symlink_to(target)
+    except OSError:
+        pytest.skip("symlinks unavailable")
+    assert config.set_ai_key("replacement")[0]
+    assert env.is_symlink()
+    assert target.read_text(encoding="utf-8") == "OTHER=keep\nHACKINGTOOL_AI_KEY=replacement\n"
+
+
 def test_ensure_user_files_never_overwrites(tmp_cfg):
     tmp_cfg.write_text('{"theme": "cyan"}')       # pre-existing, hand-edited
     env = tmp_cfg.parent / ".env"

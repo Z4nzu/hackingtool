@@ -226,7 +226,9 @@ def set_ai_key(value: str) -> tuple[bool, str]:
                 break
         else:
             lines.append(new_line)
-        env_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        from hackingtool.storage import write_text
+        # Replace the destination atomically without replacing a user's symlink.
+        write_text(env_file.resolve(), "\n".join(lines) + "\n")
     except (OSError, UnicodeError) as exc:
         return False, f"Could not save API key: {type(exc).__name__}"   # never echo the secret
     try:
