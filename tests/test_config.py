@@ -16,6 +16,16 @@ def test_set_value_roundtrip(tmp_cfg):
     assert config.load()["background_runner"] == "off"
 
 
+@pytest.mark.parametrize("original", [b'{"theme":', b"[]", b"\xff"])
+def test_edit_preserves_unreadable_config(tmp_cfg, original):
+    tmp_cfg.write_bytes(original)
+    assert config.load() == config.DEFAULT_CONFIG
+    ok, message = config.set_value("update_check", "false")
+    assert not ok
+    assert "config.json" in message
+    assert tmp_cfg.read_bytes() == original
+
+
 def test_set_value_bool_coerce(tmp_cfg):
     ok, _ = config.set_value("show_archived", "on")
     assert ok and config.load()["show_archived"] is True
