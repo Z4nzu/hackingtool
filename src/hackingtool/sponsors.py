@@ -100,12 +100,16 @@ def _remote() -> list[Sponsor]:
 
 def load() -> list[Sponsor]:
     """Committed sponsors, then any remote ones (deduped by url). Never raises -> committed-only, else []."""
-    committed = _committed()
+    by_url: dict[str, Sponsor] = {}
+    for sponsor in _committed():
+        by_url.setdefault(sponsor.url, sponsor)
     try:
-        seen = {s.url for s in committed}
-        return committed + [s for s in _remote() if s.url not in seen]
+        remote = _remote()
     except Exception:
-        return committed
+        return list(by_url.values())
+    for sponsor in remote:
+        by_url.setdefault(sponsor.url, sponsor)
+    return list(by_url.values())
 
 
 def featured(n: int = 1, seed: int | None = None) -> list[Sponsor]:
