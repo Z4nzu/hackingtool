@@ -58,7 +58,10 @@ def _sponsors_url() -> str:
 def _fetch(url: str, timeout: float) -> list:
     req = urllib.request.Request(url, headers={"User-Agent": f"{REPO_NAME}/{VERSION}"})
     with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 (operator-configured URL)
-        return json.load(r).get("sponsors") or []
+        sponsors = json.load(r).get("sponsors")
+        if not isinstance(sponsors, list):
+            raise ValueError("Expected a sponsors list")
+        return sponsors
 
 
 def _cached_remote(url: str, timeout: float) -> list:
@@ -66,8 +69,8 @@ def _cached_remote(url: str, timeout: float) -> list:
     cached: list = []
     try:
         data = json.loads(_CACHE.read_text())
-        if data.get("url") == url:
-            cached = data.get("sponsors") or []
+        if data.get("url") == url and isinstance(data.get("sponsors"), list):
+            cached = data["sponsors"]
             if time.time() - data.get("ts", 0) < _TTL:
                 return cached
     except Exception:

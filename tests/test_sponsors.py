@@ -1,4 +1,9 @@
 """sponsors: trust-filtered committed loader, tier-weighted pick, zero network by default. Never raises."""
+import io
+import json
+
+import pytest
+
 import hackingtool.sponsors as sp
 from hackingtool.sponsors import Sponsor
 
@@ -64,6 +69,27 @@ def test_tier_weighting_favors_gold(monkeypatch):
             gold += 1
     # P(gold) = 3/(3+9) = 0.25 weighted vs 0.10 uniform -> weighting is clearly applied.
     assert gold > n * 0.15
+
+
+@pytest.mark.parametrize("payload", [{}, {"sponsors": None}, {"sponsors": 1}, {"sponsors": []}])
+def test_refresh_only_replaces_cache_with_a_list(tmp_path, monkeypatch, payload):
+    url = "https://example.org/feed"
+    cache = tmp_path / "cache.json"
+    previous = [{"name": "A", "url": "https://a.example"}]
+    original = json.dumps({"ts": 0, "url": url, "sponsors": previous})
+    cache.write_text(original, encoding="utf-8")
+    monkeypatch.setattr(sp, "_CACHE", cache)
+    monkeypatch.setattr(sp, "_committed", lambda: [])
+    monkeypatch.setattr(sp, "SPONSORS_URL", url)
+    monkeypatch.delenv("HACKINGTOOL_NO_SPONSOR_FETCH", raising=False)
+    monkeypatch.setattr(sp.urllib.request, "urlopen",
+                        lambda *a, **kw: io.BytesIO(json.dumps(payload).encode()))
+    if payload == {"sponsors": []}:
+        assert sp.load() == []
+        assert json.loads(cache.read_text(encoding="utf-8"))["sponsors"] == []
+    else:
+        assert sp.load() == [Sponsor("A", "https://a.example")]
+        assert cache.read_text(encoding="utf-8") == original
 
 
 def test_no_network_by_default(monkeypatch):
