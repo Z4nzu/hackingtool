@@ -3,6 +3,7 @@ from pathlib import Path
 
 from hackingtool.engagement import Engagement
 from hackingtool.findings import load_findings, Finding
+from hackingtool.storage import write_text
 
 _KIND_TITLES = {"subdomain": "Subdomains", "service": "Live Services",
                 "vulnerability": "Vulnerabilities"}
@@ -51,5 +52,5 @@ def render_report(e: Engagement, findings=None) -> str:
 
 
 def generate_report(e: Engagement) -> Path:
-    e.report_file.write_text(render_report(e))
+    write_text(e.report_file, render_report(e))
     return e.report_file
