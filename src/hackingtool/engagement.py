@@ -63,7 +63,12 @@ class Engagement:
 
     def add_run(self, run: dict) -> None:
         self.runs.append(run)
-        self.save()
+        try:
+            self.save()
+        except Exception:
+            # Keep the in-memory history in sync with the last successful save.
+            self.runs.pop()
+            raise
 
     def save(self) -> None:
         from hackingtool.storage import write_json
