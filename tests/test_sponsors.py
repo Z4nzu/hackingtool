@@ -4,7 +4,7 @@ from hackingtool.sponsors import Sponsor
 
 
 def _reset():
-    sp._featured_memo = None
+    sp._featured_memo.clear()
 
 
 def test_load_shipped_empty_returns_empty(monkeypatch):
@@ -42,6 +42,20 @@ def test_featured_deterministic_and_from_list(monkeypatch):
     r2 = sp.featured(1, seed=0)
     assert len(r1) == 1 and r1[0] in pool
     assert r1[0].url == r2[0].url   # deterministic for a fixed seed
+
+
+def test_featured_memo_respects_count_and_caller_changes(monkeypatch):
+    pool = [Sponsor("A", "https://a.example"), Sponsor("B", "https://b.example")]
+    monkeypatch.setattr(sp, "load", lambda: pool)
+    monkeypatch.setattr(sp, "_featured_memo", {})
+    assert sp.featured(0) == []
+    first = sp.featured(1)
+    assert len(first) == 1
+    assert len(sp.featured(2)) == 2
+    saved = first.copy()
+    first.clear()
+    assert sp.featured(1) == saved
+    assert sp.featured(0) == []
 
 
 def test_featured_empty_list(monkeypatch):
