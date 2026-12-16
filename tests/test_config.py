@@ -214,3 +214,16 @@ def test_config_command_github_no_token(monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "GitHub" in out
     assert "no permissions" in out.lower()
+
+
+def test_ai_key_clear_and_replace_survive_reload(tmp_cfg, monkeypatch):
+    from dotenv import dotenv_values
+
+    key = "HACKINGTOOL_AI_KEY"
+    monkeypatch.delenv(key, raising=False)
+    env = tmp_cfg.parent / ".env"
+    for value in ("", "replacement"):
+        env.write_text(f"# {key}=example\n{key}=old\nOTHER=keep\nexport {key} = stale\n",
+                       encoding="utf-8")
+        assert config.set_ai_key(value)[0]
+        assert dotenv_values(env) == {"OTHER": "keep", **({key: value} if value else {})}
