@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import re
 from pathlib import Path
 from typing import Any
 
@@ -220,10 +221,13 @@ def set_ai_key(value: str) -> tuple[bool, str]:
     try:
         env_file.parent.mkdir(parents=True, exist_ok=True)
         lines = env_file.read_text(encoding="utf-8").splitlines() if env_file.exists() else _ENV_TEMPLATE.splitlines()
-        for i, line in enumerate(lines):
-            if line.lstrip("# ").startswith("HACKINGTOOL_AI_KEY="):
-                lines[i] = new_line
-                break
+        # A later assignment would override the edited template on restart.
+        assignment = re.compile(r"^\s*(?:#\s*)?(?:export\s+)?HACKINGTOOL_AI_KEY\s*=")
+        matches = [i for i, line in enumerate(lines) if assignment.match(line)]
+        if matches:
+            lines[matches[0]] = new_line
+            for i in reversed(matches[1:]):
+                del lines[i]
         else:
             lines.append(new_line)
         env_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
