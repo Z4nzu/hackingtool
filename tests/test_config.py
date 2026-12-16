@@ -65,6 +65,19 @@ def test_ensure_user_files_scaffolds(tmp_cfg):
             assert line.lstrip().startswith("#")
 
 
+def test_reject_nul_key_before_writing_env(tmp_cfg, monkeypatch):
+    monkeypatch.setenv("HACKINGTOOL_AI_KEY", "previous")
+    env = tmp_cfg.parent / ".env"
+    original = b"HACKINGTOOL_AI_KEY=previous\nOTHER=keep\n"
+    env.write_bytes(original)
+
+    ok, message = config.set_ai_key("dummy\x00key")
+    assert not ok
+    assert "dummy" not in message
+    assert env.read_bytes() == original
+    assert config.ai_key() == "previous"
+
+
 def test_set_ai_key_writes_env_not_config(tmp_cfg, monkeypatch):
     import stat
     monkeypatch.delenv("HACKINGTOOL_AI_KEY", raising=False)   # ensure clean + auto-restore

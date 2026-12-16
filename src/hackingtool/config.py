@@ -215,6 +215,8 @@ def set_ai_key(value: str) -> tuple[bool, str]:
     value = (value or "").strip()
     if "\n" in value or "\r" in value:
         return False, "API key can't contain newlines."
+    if "\x00" in value:
+        return False, "API key can't contain a NUL character."
     env_file = USER_CONFIG_FILE.parent / ".env"
     new_line = f"HACKINGTOOL_AI_KEY={value}" if value else "# HACKINGTOOL_AI_KEY=sk-ant-your-key-here"
     try:
