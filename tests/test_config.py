@@ -35,6 +35,32 @@ def test_set_value_rejects_readonly(tmp_cfg):
     assert not tmp_cfg.exists()
 
 
+@pytest.mark.parametrize("state", ["valid", "missing", "loop"])
+def test_setting_edit_preserves_relative_config_link(tmp_cfg, state):
+    target = tmp_cfg.parent / "shared.json"
+    if state == "valid":
+        target.write_bytes(b'{"ai_model":"keep"}')
+    try:
+        if state == "loop":
+            target.symlink_to(tmp_cfg.name)
+        tmp_cfg.symlink_to(target.name)
+    except OSError:
+        pytest.skip("symlinks unavailable")
+
+    config.ensure_user_files()
+    assert tmp_cfg.is_symlink()
+    ok, _ = config.set_value("background_runner", "off")
+    assert tmp_cfg.is_symlink()
+    assert tmp_cfg.readlink().name == target.name
+    if state == "valid":
+        assert ok
+        assert config.load()["background_runner"] == "off"
+        assert config.load()["ai_model"] == "keep"
+    else:
+        assert not ok
+        assert not target.exists()
+
+
 def test_set_value_rejects_bad_enum(tmp_cfg):
     ok, msg = config.set_value("background_runner", "maybe")
     assert not ok and "must be one of" in msg
