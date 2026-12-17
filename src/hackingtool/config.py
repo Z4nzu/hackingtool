@@ -177,6 +177,9 @@ def set_value(key: str, value: str) -> tuple[bool, str]:
         save(cfg)
     except OSError as exc:
         return False, f"Could not save configuration: {exc}"
+    if resolved == "update_check":
+        from hackingtool.update_check import reset_memo
+        reset_memo()
     return True, f"set {resolved} = {coerced}"
 
 
