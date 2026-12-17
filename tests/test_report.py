@@ -21,6 +21,17 @@ def test_generate_report(tmp_path, monkeypatch):
     assert "high" in text
     assert "a.example.com" in text
 
+def test_table_keeps_multiline_values_in_one_row(tmp_path, monkeypatch):
+    _root(tmp_path, monkeypatch)
+    e = engagement.create("example")
+    finding = Finding("service", "a\rb", "first\r\nsecond|third", "info|extra",
+                      "one|two\nthree", {}, "", "T")
+    text = report.render_report(e, [finding])
+    assert text.splitlines()[-1] == (
+        r"| info\|extra | first second\|third | a b | one\|two three |"
+    )
+
+
 def test_generate_report_empty(tmp_path, monkeypatch):
     _root(tmp_path, monkeypatch)
     e = engagement.create("empty")
