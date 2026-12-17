@@ -31,11 +31,12 @@ def _build_prompt(findings: list[Finding]) -> str:
 
 def summarize(e: Engagement) -> str | None:
     """Markdown triage of the engagement's findings, or ``None`` when there are
-    no findings or no model is reachable (BYO-key -> Ollama -> None via ``ask``)."""
+    no findings or the model returns no usable text."""
     findings = load_findings(e.findings_file)
     if not findings:
         return None
-    return ask(_build_prompt(findings))
+    summary = ask(_build_prompt(findings))
+    return summary if isinstance(summary, str) and summary.strip() else None
 
 
 def demo() -> None:

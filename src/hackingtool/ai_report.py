@@ -103,14 +103,16 @@ _BANNER = (
 
 def draft_report(e: Engagement) -> Path | None:
     """Write ``report.draft.md`` (narrative + deterministic appendix) and return
-    its path. ``None`` when there are no findings or no model is reachable."""
+    its path. ``None`` when there are no findings or no usable narrative."""
     findings = load_findings(e.findings_file)
     if not findings:
         return None
     narrative = ask(_build_prompt(e, findings))
-    if narrative is None:
+    if not isinstance(narrative, str):
         return None
     narrative = clean(narrative).strip()
+    if not narrative:
+        return None
 
     banner = _BANNER
     ungrounded = _ungrounded_hosts(narrative, _allowed_hosts(e, findings))
