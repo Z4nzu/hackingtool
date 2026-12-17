@@ -43,7 +43,14 @@ def load() -> dict[str, Any]:
 def save(cfg: dict[str, Any]) -> None:
     """Write config to disk atomically, creating parent directories if needed."""
     from hackingtool.storage import write_json
-    write_json(USER_CONFIG_FILE, cfg, indent=2, sort_keys=True)
+    path = USER_CONFIG_FILE
+    if path.is_symlink():
+        # Replace the linked file atomically, leaving the link itself intact.
+        try:
+            path = path.resolve(strict=True)
+        except RuntimeError as exc:  # Python < 3.13 reports symlink loops this way
+            raise OSError("Cannot resolve config.json symlink") from exc
+    write_json(path, cfg, indent=2, sort_keys=True)
 
 
 _ENV_TEMPLATE = """\
@@ -72,7 +79,7 @@ def ensure_user_files() -> None:
     (defaults) and a commented .env template, so users have files to edit.
     Never overwrites existing files and never writes a real secret."""
     USER_CONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)
-    if not USER_CONFIG_FILE.exists():
+    if not USER_CONFIG_FILE.exists() and not USER_CONFIG_FILE.is_symlink():
         save(dict(DEFAULT_CONFIG))
     env_file = USER_CONFIG_FILE.parent / ".env"
     if not env_file.exists():
