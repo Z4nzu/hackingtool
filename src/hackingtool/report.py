@@ -10,7 +10,7 @@ _SEV_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4, "unkno
 
 
 def _cell(s: str) -> str:
-    return str(s).replace("|", "\\|").replace("\n", " ")
+    return " ".join(str(s).splitlines()).replace("|", "\\|")
 
 
 def render_report(e: Engagement, findings=None) -> str:
@@ -44,7 +44,8 @@ def render_report(e: Engagement, findings=None) -> str:
         lines.append("| Severity | Name | Target | Tool |")
         lines.append("|---|---|---|---|")
         for f in sorted(group, key=lambda f: _SEV_ORDER.get(f.severity, 9)):
-            lines.append(f"| {f.severity} | {_cell(f.name)} | {_cell(f.target)} | {f.source_tool} |")
+            cells = (f.severity, f.name, f.target, f.source_tool)
+            lines.append("| " + " | ".join(map(_cell, cells)) + " |")
         lines.append("")
 
     return "\n".join(lines)
