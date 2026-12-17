@@ -14,6 +14,30 @@ def test_parse_handles_v_prefix_and_prerelease():
     assert uc._parse("v3.0.1") > uc._parse("3.0.0")
 
 
+def test_update_preference_changes_in_same_session(monkeypatch, tmp_path):
+    from hackingtool import config
+
+    monkeypatch.setattr(config, "USER_CONFIG_FILE", tmp_path / "config.json")
+    monkeypatch.delenv("HACKINGTOOL_NO_UPDATE_CHECK", raising=False)
+    monkeypatch.setattr(uc, "_memo_done", False)
+    monkeypatch.setattr(uc, "_memo_val", None)
+    calls = []
+
+    def latest(timeout):
+        calls.append(timeout)
+        return "v9.9.9"
+
+    monkeypatch.setattr(uc, "_cached_latest", latest)
+    assert uc.latest_if_newer() == "9.9.9"
+    assert config.set_value("update_check", "false")[0]
+    assert uc.latest_if_newer() is None
+    assert len(calls) == 1
+    assert config.set_value("update_check", "true")[0]
+    assert uc.latest_if_newer() == "9.9.9"
+    assert uc.latest_if_newer() == "9.9.9"
+    assert len(calls) == 2
+
+
 def test_newer_release_reported(monkeypatch):
     _reset()
     monkeypatch.setattr(uc, "_cached_latest", lambda timeout: "v9.9.9")

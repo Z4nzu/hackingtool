@@ -77,6 +77,13 @@ def latest_if_newer(timeout: float = 2.0) -> str | None:
     return _memo_val
 
 
+def reset_memo() -> None:
+    """Recheck preferences on the next call while retaining the daily disk cache."""
+    global _memo_done, _memo_val
+    _memo_done = False
+    _memo_val = None
+
+
 def install_method() -> str:
     """Best-effort guess at how hackingtool was installed, for the /update hint."""
     p = str(Path(__file__).resolve())
