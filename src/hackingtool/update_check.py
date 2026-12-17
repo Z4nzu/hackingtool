@@ -1,6 +1,7 @@
 """Non-blocking 'is a newer release out?' check against GitHub Releases, cached daily."""
 import json
 import os
+import shlex
 import time
 import urllib.request
 from itertools import takewhile
@@ -93,7 +94,7 @@ def install_method() -> str:
 
 def upgrade_commands() -> tuple[str, dict[str, str]]:
     """(detected_method, {method: upgrade command}). The dialog shows all; detection just picks the default."""
-    repo = Path(__file__).resolve().parents[2]
+    repo = shlex.quote(str(Path(__file__).resolve().parents[2]))
     cmds = {
         "pipx":   f"pipx upgrade {REPO_NAME}",
         "pip":    f"pip install -U {REPO_NAME}",

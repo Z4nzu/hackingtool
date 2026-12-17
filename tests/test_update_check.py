@@ -7,6 +7,16 @@ def _reset():
     uc._memo_val = None
 
 
+def test_source_upgrade_preserves_checkout_path(monkeypatch, tmp_path):
+    import shlex
+
+    repo = tmp_path / "Pat's Projects" / "local checkout"
+    module = repo / "src" / "hackingtool" / "update_check.py"
+    monkeypatch.setattr(uc, "__file__", str(module))
+    _, commands = uc.upgrade_commands()
+    assert shlex.split(commands["source"]) == ["git", "-C", str(repo.resolve()), "pull"]
+
+
 def test_parse_handles_v_prefix_and_prerelease():
     assert uc._parse("v3.0.1") == (3, 0, 1)
     assert uc._parse("3.0") == (3, 0, 0)
