@@ -30,6 +30,15 @@ def test_degrades_when_no_model(tmp_path, monkeypatch):
     assert ai_report.draft_report(e) is None
 
 
+def test_blank_narrative_preserves_previous_draft(tmp_path, monkeypatch):
+    e = _engagement_with_finding(tmp_path, monkeypatch)
+    e.report_draft_file.write_bytes(b"previous draft")
+    for reply in ("", " \n\t", "\x00", []):
+        monkeypatch.setattr(ai_report, "ask", lambda p, value=reply: value)
+        assert ai_report.draft_report(e) is None
+        assert e.report_draft_file.read_bytes() == b"previous draft"
+
+
 def test_draft_has_narrative_and_deterministic_appendix(tmp_path, monkeypatch):
     e = _engagement_with_finding(tmp_path, monkeypatch)
     monkeypatch.setattr(ai_report, "ask",

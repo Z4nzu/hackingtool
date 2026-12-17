@@ -30,6 +30,16 @@ def test_summarize_degrades_when_ollama_unreachable(tmp_path, monkeypatch):
     assert ai_summary.summarize(e) is None
 
 
+def test_blank_summary_returns_skip_signal(tmp_path, monkeypatch):
+    _root(tmp_path, monkeypatch)
+    e = engagement.create("acme")
+    save_findings(e.findings_file, [Finding("service", "https://a", "a", "info",
+                                            "httpx", {}, "", "T")])
+    for reply in ("", " \n\t", []):
+        monkeypatch.setattr(ai_summary, "ask", lambda p, value=reply: value)
+        assert ai_summary.summarize(e) is None
+
+
 def test_summarize_uses_generator(tmp_path, monkeypatch):
     _root(tmp_path, monkeypatch)
     e = engagement.create("acme")
