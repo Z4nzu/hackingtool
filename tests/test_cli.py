@@ -53,6 +53,24 @@ def test_arg_parser_flags():
     assert ns.ai_summary is True
     assert ns.report is False
 
+def test_summary_export_preserves_previous_file_on_encoding_error(tmp_path, monkeypatch):
+    import pytest
+
+    monkeypatch.setattr(hackingtool.engagement, "ENGAGEMENTS_ROOT", tmp_path)
+    e = hackingtool.engagement.create("example")
+    path = e.workspace / "summary.md"
+    path.write_bytes(b"previous summary")
+    args = hackingtool._build_arg_parser().parse_args(["--engagement", "example", "--ai-summary"])
+    monkeypatch.setattr(hackingtool.ai_summary, "summarize", lambda e: "\ud800")
+    with pytest.raises(UnicodeEncodeError):
+        hackingtool._run_headless(args)
+    assert path.read_bytes() == b"previous summary"
+
+    monkeypatch.setattr(hackingtool.ai_summary, "summarize", lambda e: "Summary \u2713")
+    hackingtool._run_headless(args)
+    assert path.read_text(encoding="utf-8") == "Summary \u2713"
+
+
 def test_pipeline_runs_against_stored_targets(tmp_path, monkeypatch):
     import hackingtool.engagement as engagement
     monkeypatch.setattr(engagement, "ENGAGEMENTS_ROOT", tmp_path)
