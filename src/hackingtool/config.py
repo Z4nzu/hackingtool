@@ -20,8 +20,12 @@ def _load_env() -> None:
     except ImportError:
         return
     env_file = USER_CONFIG_FILE.parent / ".env"
-    if env_file.exists():
-        load_dotenv(env_file, override=False)
+    try:
+        if env_file.exists():
+            load_dotenv(env_file, override=False)
+    except (OSError, ValueError) as exc:
+        # The exception text can include file contents. Keep secrets out of logs.
+        logger.warning("Could not fully load .env (%s).", type(exc).__name__)
 
 
 _load_env()

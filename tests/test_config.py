@@ -10,6 +10,21 @@ def tmp_cfg(tmp_path, monkeypatch):
     return f
 
 
+@pytest.mark.parametrize("bad_value", [b"secret\xff", b"secret\x00value"])
+def test_invalid_env_does_not_abort_startup(tmp_cfg, monkeypatch, caplog, bad_value):
+    monkeypatch.delenv("PYTHON_DOTENV_DISABLED", raising=False)
+    monkeypatch.delenv("HT_TEST_INVALID", raising=False)
+    monkeypatch.setenv("HACKINGTOOL_AI_MODEL", "from-shell")
+    env = tmp_cfg.parent / ".env"
+    original = b"HACKINGTOOL_AI_MODEL=from-file\nHT_TEST_INVALID=" + bad_value
+    env.write_bytes(original)
+    config._load_env()
+    assert config.ai_model() == "from-shell"
+    assert env.read_bytes() == original
+    assert ".env" in caplog.text
+    assert "secret" not in caplog.text
+
+
 def test_set_value_roundtrip(tmp_cfg):
     ok, msg = config.set_value("background_runner", "off")
     assert ok
