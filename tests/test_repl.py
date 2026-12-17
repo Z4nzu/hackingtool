@@ -42,8 +42,35 @@ def test_history_persists_to_file(tmp_path, monkeypatch):
         session = prompt._session()
         assert isinstance(session.history, FileHistory)
         assert session.history.filename == str(hist)
+        session.history.append_string("/help")
+        assert list(FileHistory(str(hist)).load_history_strings()) == ["/help"]
     finally:
         prompt._session.cache_clear()   # don't leak the tmp-bound session
+
+
+def test_unavailable_history_keeps_session_commands(tmp_path, monkeypatch):
+    import asyncio
+    import prompt_toolkit
+    from hackingtool import constants, prompt
+
+    hist = tmp_path / "history"
+    hist.mkdir()  # Opening a directory as a history file fails even as root.
+    monkeypatch.setattr(constants, "USER_HISTORY_FILE", hist)
+    monkeypatch.setattr(prompt, "_catalog", lambda: ({}, {}))
+    monkeypatch.setattr(prompt_toolkit, "PromptSession", types.SimpleNamespace)
+    prompt._session.cache_clear()
+    try:
+        history = prompt._session().history
+
+        async def read_history():
+            return [line async for line in history.load()]
+
+        assert asyncio.run(read_history()) == []
+        history.append_string("/help")
+        assert history.get_strings() == ["/help"]
+        assert hist.is_dir()
+    finally:
+        prompt._session.cache_clear()
 
 
 def test_completer_tool_mention():

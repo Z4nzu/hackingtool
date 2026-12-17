@@ -319,11 +319,25 @@ def _session():
         def get_completions(self, document, complete_event):
             yield from _ht.get_completions(document, complete_event)
 
-    USER_HISTORY_FILE.parent.mkdir(parents=True, exist_ok=True)
+    class _SessionHistory(FileHistory):
+        def load_history_strings(self):
+            try:
+                yield from super().load_history_strings()
+            except OSError:
+                return
+
+        def store_string(self, string: str) -> None:
+            # prompt_toolkit already added the line to in-memory history.
+            try:
+                USER_HISTORY_FILE.parent.mkdir(parents=True, exist_ok=True)
+                super().store_string(string)
+            except OSError:
+                return
+
     return PromptSession(
         completer=_PTCompleter(),
         complete_while_typing=True,
-        history=FileHistory(str(USER_HISTORY_FILE)),
+        history=_SessionHistory(str(USER_HISTORY_FILE)),
         style=Style.from_dict({
             "bottom-toolbar": "noreverse",   # no bar fill — frame/hint set their own colours
             "frame": "#4a4a6a",              # rounded box rails + corners (neutral, subtle)
