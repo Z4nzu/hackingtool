@@ -31,7 +31,7 @@ def load() -> dict[str, Any]:
     """Load config from disk, merging with defaults for any missing keys."""
     if USER_CONFIG_FILE.exists():
         try:
-            on_disk = json.loads(USER_CONFIG_FILE.read_text(encoding="utf-8"))
+            on_disk = json.loads(USER_CONFIG_FILE.read_text(encoding="utf-8-sig"))
             if not isinstance(on_disk, dict):          # e.g. [], "x", 42 — not a config object
                 raise ValueError("config.json is not a JSON object")
             return {**DEFAULT_CONFIG, **on_disk}
