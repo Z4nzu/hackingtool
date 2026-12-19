@@ -26,6 +26,29 @@ def test_same_or_older_returns_none(monkeypatch):
     assert uc.latest_if_newer() is None
 
 
+def test_file_opt_out_skips_release_lookup(tmp_path, monkeypatch):
+    import json
+    from unittest.mock import Mock
+    from hackingtool import config
+
+    path = tmp_path / "config.json"
+    monkeypatch.setattr(config, "USER_CONFIG_FILE", path)
+    monkeypatch.delenv("HACKINGTOOL_NO_UPDATE_CHECK", raising=False)
+    monkeypatch.setattr(uc, "_memo_done", False)
+    monkeypatch.setattr(uc, "_memo_val", None)
+    lookup = Mock(return_value="v9.9.9")
+    monkeypatch.setattr(uc, "_cached_latest", lookup)
+    for value in (False, "false", " OFF ", "no", "0"):
+        _reset()
+        path.write_text(json.dumps({"update_check": value}), encoding="utf-8")
+        assert uc.latest_if_newer() is None
+        lookup.assert_not_called()
+    _reset()
+    path.write_text('{"update_check": "yes"}', encoding="utf-8")
+    assert uc.latest_if_newer() == "9.9.9"
+    lookup.assert_called_once()
+
+
 def test_network_error_is_swallowed(monkeypatch):
     _reset()
     def boom(timeout):

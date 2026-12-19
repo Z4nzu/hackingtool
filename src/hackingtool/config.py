@@ -113,6 +113,14 @@ _TRUE = {"true", "on", "yes", "1"}
 _FALSE = {"false", "off", "no", "0"}
 
 
+def update_check_enabled() -> bool:
+    """Honor the same text values in hand-edited JSON as in the settings editor."""
+    value = load().get("update_check", True)
+    if isinstance(value, str):
+        return value.strip().lower() in _TRUE
+    return bool(value)
+
+
 def describe() -> list[tuple[str, Any, bool]]:
     """(key, current_value, editable) for every known config key."""
     cfg = load()
