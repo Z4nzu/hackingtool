@@ -17,6 +17,26 @@ def test_create_and_load_roundtrip(tmp_path, monkeypatch):
     assert loaded.scope_in == ["*.example.com"]
 
 
+def test_bad_metadata_stops_report_without_overwriting(tmp_path, monkeypatch, capsys):
+    import pytest
+    from hackingtool import cli
+
+    _root(tmp_path, monkeypatch)
+    e = engagement.create("example")
+    metadata = e.workspace / "engagement.json"
+    e.report_file.write_bytes(b"previous report")
+    monkeypatch.setattr("sys.argv", ["hackingtool", "--engagement", "example", "--report"])
+    for payload in (b'{"name":', b"[]", b"{}", b"\xff",
+                    b'{"name":"example","created":"T","targets":"abc"}'):
+        metadata.write_bytes(payload)
+        with pytest.raises(SystemExit) as exc:
+            cli.main()
+        assert exc.value.code != 0
+        assert "engagement.json" in capsys.readouterr().err
+        assert metadata.read_bytes() == payload
+        assert e.report_file.read_bytes() == b"previous report"
+
+
 def test_scope_matching(tmp_path, monkeypatch):
     _root(tmp_path, monkeypatch)
     e = engagement.create("acme", scope_in=["*.example.com"], scope_out=["admin.example.com"])

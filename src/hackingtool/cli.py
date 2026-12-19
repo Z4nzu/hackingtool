@@ -758,7 +758,11 @@ def _run_headless(args) -> None:
                         "run only against systems you own or are explicitly permitted to test.",
                         border_style="yellow"))
     targets = _load_targets(args.targets) if args.targets else None
-    e = engagement.get_or_create(args.engagement, targets)
+    try:
+        e = engagement.get_or_create(args.engagement, targets)
+    except engagement.EngagementFileError as exc:
+        print(str(exc), file=sys.stderr)
+        raise SystemExit(1) from exc
 
     for t in e.targets:
         if not e.in_scope(t):
