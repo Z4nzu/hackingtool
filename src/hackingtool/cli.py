@@ -59,6 +59,7 @@ from hackingtool.tools.cloud_security import CloudSecurityTools
 from hackingtool.tools.mobile_security import MobileSecurityTools
 
 import hackingtool.engagement as engagement
+from hackingtool.findings import FindingsFileError
 import hackingtool.orchestrator as orchestrator
 import hackingtool.report as report
 import hackingtool.ai_summary as ai_summary
@@ -820,7 +821,10 @@ def main():
         args = parser.parse_args(argv)
         if not args.engagement:
             parser.error("--engagement is required in headless mode")   # prints usage, exits 2
-        _run_headless(args)
+        try:
+            _run_headless(args)
+        except FindingsFileError as exc:
+            parser.error(str(exc))
         return
     try:
         from hackingtool.os_detect import CURRENT_OS

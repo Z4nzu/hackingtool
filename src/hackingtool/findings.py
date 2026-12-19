@@ -90,7 +90,23 @@ def save_findings(path: Path, findings: list[Finding]) -> None:
     write_json(path, [asdict(f) for f in findings], indent=2)
 
 
+class FindingsFileError(ValueError):
+    """Stored findings cannot be loaded for reporting."""
+
+
 def load_findings(path: Path) -> list[Finding]:
-    if not path.exists():
+    try:
+        records = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
         return []
-    return [Finding(**d) for d in json.loads(path.read_text(encoding="utf-8"))]
+    except (OSError, ValueError) as exc:
+        raise FindingsFileError(f"Cannot read {path.name} as UTF-8 JSON") from exc
+    if not isinstance(records, list):
+        raise FindingsFileError(f"Expected a list in {path.name}")
+    findings = []
+    for index, record in enumerate(records, start=1):
+        try:
+            findings.append(Finding(**record))
+        except TypeError as exc:
+            raise FindingsFileError(f"Invalid record {index} in {path.name}") from exc
+    return findings
