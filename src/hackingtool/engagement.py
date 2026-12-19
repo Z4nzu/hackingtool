@@ -70,11 +70,26 @@ class Engagement:
         write_json(self.workspace / "engagement.json", asdict(self), indent=2)
 
 
+class EngagementFileError(ValueError):
+    """The saved workspace metadata cannot be loaded."""
+
+
 def load(name: str) -> Engagement | None:
     f = ENGAGEMENTS_ROOT / name / "engagement.json"
-    if not f.exists():
+    try:
+        e = Engagement(**json.loads(f.read_text(encoding="utf-8")))
+    except FileNotFoundError:
         return None
-    return Engagement(**json.loads(f.read_text(encoding="utf-8")))
+    except (OSError, TypeError, ValueError) as exc:
+        raise EngagementFileError("Cannot read engagement.json. Check the saved metadata.") from exc
+    if not isinstance(e.name, str) or not isinstance(e.created, str):
+        raise EngagementFileError("Invalid name or creation date in engagement.json")
+    for key in ("targets", "scope_in", "scope_out", "runs"):
+        values = getattr(e, key)
+        item_type = dict if key == "runs" else str
+        if not isinstance(values, list) or not all(isinstance(v, item_type) for v in values):
+            raise EngagementFileError(f"Invalid {key} list in engagement.json")
+    return e
 
 
 def create(name: str, targets: list[str] | None = None,
