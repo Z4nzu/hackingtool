@@ -63,7 +63,7 @@ def _configured_theme() -> str:
     config-module import cycle). Unknown/missing → 'magenta'."""
     try:
         import json
-        payload = json.loads(USER_CONFIG_FILE.read_text(encoding="utf-8"))
+        payload = json.loads(USER_CONFIG_FILE.read_text(encoding="utf-8-sig"))
         name = payload.get("theme") if isinstance(payload, dict) else None
     except (OSError, ValueError):
         name = None

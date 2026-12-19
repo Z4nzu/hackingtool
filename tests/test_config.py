@@ -41,6 +41,18 @@ def test_set_value_rejects_bad_enum(tmp_cfg):
     assert not tmp_cfg.exists()
 
 
+def test_utf8_bom_config_preserves_settings_on_edit(tmp_cfg, monkeypatch):
+    from hackingtool import constants
+
+    monkeypatch.setattr(constants, "USER_CONFIG_FILE", tmp_cfg)
+    tmp_cfg.write_text('{"theme":"cyan","update_check":false}', encoding="utf-8-sig")
+    assert config.load()["update_check"] is False
+    assert constants._configured_theme() == "cyan"
+    assert config.set_value("background_runner", "off")[0]
+    assert config.load()["update_check"] is False
+    assert constants._configured_theme() == "cyan"
+
+
 def test_set_value_unique_prefix(tmp_cfg):
     ok, _ = config.set_value("background", "off")
     assert ok and config.load()["background_runner"] == "off"
