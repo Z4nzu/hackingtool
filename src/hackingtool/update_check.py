@@ -63,7 +63,7 @@ def latest_if_newer(timeout: float = 2.0) -> str | None:
         return None
     try:
         from . import config
-        if not config.load().get("update_check", True):
+        if not config.update_check_enabled():
             return None
     except Exception:
         pass
