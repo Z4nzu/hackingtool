@@ -38,7 +38,7 @@ def _fetch_latest(timeout: float) -> str:
 def _cached_latest(timeout: float) -> str:
     try:
         data = json.loads(_CACHE.read_text())
-        if time.time() - data.get("ts", 0) < _TTL:
+        if 0 <= time.time() - data.get("ts", 0) < _TTL:
             return data.get("latest", "")
     except Exception:
         pass
