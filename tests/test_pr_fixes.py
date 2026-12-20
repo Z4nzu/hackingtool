@@ -90,6 +90,21 @@ def test_write_json_atomic_and_failure_preserving(tmp_path):
     assert json.loads(p.read_text(encoding="utf-8")) == {"a": 1}   # original intact
 
 
+def test_atomic_write_at_filename_limit(tmp_path):
+    import os
+
+    if not hasattr(os, "pathconf"):
+        pytest.skip("requires a filesystem name limit")
+    limit = os.pathconf(tmp_path, "PC_NAME_MAX")
+    if not 20 <= limit <= 4096:
+        pytest.skip("no usable filename limit")
+    path = tmp_path / ("x" * (limit - 5) + ".json")
+    path.write_bytes(b"{}")
+    storage.write_json(path, {"ok": True})
+    assert json.loads(path.read_text(encoding="utf-8")) == {"ok": True}
+    assert list(tmp_path.iterdir()) == [path]
+
+
 # ── #698 PortScan prompt markup is balanced (Rich would raise otherwise) ───────
 def test_portscan_prompt_markup_renders():
     import io

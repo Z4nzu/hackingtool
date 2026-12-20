@@ -9,7 +9,8 @@ from typing import Any
 def write_text(path: Path, text: str) -> None:
     """Write text to path atomically: temp file in the same dir, fsync, os.replace."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=f".{path.name}.", suffix=".tmp")
+    # The destination name may already use the filesystem's entire name limit.
+    fd, tmp = tempfile.mkstemp(dir=str(path.parent), prefix=".ht-", suffix=".tmp")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(text)
