@@ -21,7 +21,7 @@ def _load_env() -> None:
         return
     env_file = USER_CONFIG_FILE.parent / ".env"
     if env_file.exists():
-        load_dotenv(env_file, override=False)
+        load_dotenv(env_file, override=False, encoding="utf-8-sig")
 
 
 _load_env()
@@ -219,7 +219,7 @@ def set_ai_key(value: str) -> tuple[bool, str]:
     new_line = f"HACKINGTOOL_AI_KEY={value}" if value else "# HACKINGTOOL_AI_KEY=sk-ant-your-key-here"
     try:
         env_file.parent.mkdir(parents=True, exist_ok=True)
-        lines = env_file.read_text(encoding="utf-8").splitlines() if env_file.exists() else _ENV_TEMPLATE.splitlines()
+        lines = env_file.read_text(encoding="utf-8-sig").splitlines() if env_file.exists() else _ENV_TEMPLATE.splitlines()
         for i, line in enumerate(lines):
             if line.lstrip("# ").startswith("HACKINGTOOL_AI_KEY="):
                 lines[i] = new_line

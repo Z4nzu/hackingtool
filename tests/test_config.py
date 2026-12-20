@@ -95,6 +95,26 @@ def test_ensure_user_files_never_overwrites(tmp_cfg):
     assert env.read_text() == "# HACKINGTOOL_AI_KEY=sk-real-key\n"
 
 
+def test_dotenv_bom_first_setting_loads(tmp_cfg, monkeypatch):
+    monkeypatch.delenv("PYTHON_DOTENV_DISABLED", raising=False)
+    monkeypatch.delenv("HACKINGTOOL_AI_MODEL", raising=False)
+    monkeypatch.delenv("\ufeffHACKINGTOOL_AI_MODEL", raising=False)
+    env = tmp_cfg.parent / ".env"
+    env.write_text("HACKINGTOOL_AI_MODEL=example-model\n", encoding="utf-8-sig")
+    config._load_env()
+    assert config.ai_model() == "example-model"
+
+
+def test_clear_first_key_in_bom_dotenv(tmp_cfg, monkeypatch):
+    monkeypatch.setenv("HACKINGTOOL_AI_KEY", "dummy")
+    env = tmp_cfg.parent / ".env"
+    env.write_text("HACKINGTOOL_AI_KEY=dummy\nOTHER=keep\n", encoding="utf-8-sig")
+    assert config.set_ai_key("")[0]
+    text = env.read_text(encoding="utf-8-sig")
+    assert "dummy" not in text
+    assert "OTHER=keep" in text
+
+
 def test_allowed_values():
     assert set(config.allowed_values("background_runner").split(", ")) == {"auto", "off"}
     assert config.allowed_values("show_archived") == "true, false"
