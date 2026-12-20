@@ -68,7 +68,7 @@ def _cached_remote(url: str, timeout: float) -> list:
         data = json.loads(_CACHE.read_text())
         if data.get("url") == url:
             cached = data.get("sponsors") or []
-            if time.time() - data.get("ts", 0) < _TTL:
+            if 0 <= time.time() - data.get("ts", 0) < _TTL:
                 return cached
     except Exception:
         cached = []

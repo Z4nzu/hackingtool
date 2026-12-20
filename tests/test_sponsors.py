@@ -33,6 +33,23 @@ def test_load_filters_untrusted_and_incomplete(monkeypatch, tmp_path):
     assert out[2].tier == "bronze"   # unknown tier -> default
 
 
+def test_future_feed_cache_refreshes_once(tmp_path, monkeypatch):
+    import json
+    import time
+    from unittest.mock import Mock
+
+    cache = tmp_path / "feed.json"
+    url = "https://example.org/feed"
+    cache.write_text(json.dumps({"ts": time.time() + 7 * sp._TTL, "url": url, "sponsors": []}))
+    monkeypatch.setattr(sp, "_CACHE", cache)
+    entries = [{"name": "Example", "url": "https://example.org"}]
+    fetch = Mock(return_value=entries)
+    monkeypatch.setattr(sp, "_fetch", fetch)
+    assert sp._cached_remote(url, 1) == entries
+    assert sp._cached_remote(url, 1) == entries
+    fetch.assert_called_once()
+
+
 def test_featured_deterministic_and_from_list(monkeypatch):
     _reset()
     pool = [Sponsor("A", "https://a.example"), Sponsor("B", "https://b.example")]
