@@ -106,7 +106,12 @@ def load_findings(path: Path) -> list[Finding]:
     findings = []
     for index, record in enumerate(records, start=1):
         try:
-            findings.append(Finding(**record))
+            finding = Finding(**record)
         except TypeError as exc:
             raise FindingsFileError(f"Invalid record {index} in {path.name}") from exc
+        for field, value in record.items():
+            expected = dict if field == "details" else str
+            if not isinstance(value, expected):
+                raise FindingsFileError(f"Invalid {field} in record {index} of {path.name}")
+        findings.append(finding)
     return findings
