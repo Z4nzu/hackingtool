@@ -35,8 +35,12 @@ def render_report(e: Engagement, findings=None) -> str:
         lines.append("_No findings recorded yet._")
         return "\n".join(lines)
 
-    for kind, title in _KIND_TITLES.items():
-        group = [f for f in findings if f.kind == kind]
+    groups: dict[str, list[Finding]] = {title: [] for title in _KIND_TITLES.values()}
+    for finding in findings:
+        title = _KIND_TITLES.get(finding.kind, "Other findings")
+        groups.setdefault(title, []).append(finding)
+
+    for title, group in groups.items():
         if not group:
             continue
         lines.append(f"## {title} ({len(group)})")
