@@ -1,3 +1,4 @@
+import os
 
 from hackingtool.core import HackingTool, HackingToolsCollection, console
 
@@ -105,6 +106,7 @@ class Volatility3(HackingTool):
     def run(self):
         from hackingtool.config import get_tools_dir
         import subprocess
+        from rich.prompt import Prompt
         dump = Prompt.ask("Enter path to memory dump")
         plugin = Prompt.ask("Enter plugin", default="windows.pslist")
         subprocess.run(

@@ -21,12 +21,15 @@ import webbrowser
 from itertools import zip_longest
 from pathlib import Path
 
+from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 from rich.prompt import Confirm
+from rich.align import Align
 from rich.text import Text
 from rich import box
 from rich.rule import Rule
+from rich.columns import Columns
 
 from hackingtool.core import HackingToolsCollection, ask, clear_screen, console
 from hackingtool.constants import VERSION_DISPLAY, REPO_WEB_URL, USER_CONFIG_DIR

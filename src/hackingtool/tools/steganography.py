@@ -3,6 +3,8 @@ import subprocess
 from hackingtool.core import HackingTool, HackingToolsCollection, console
 from hackingtool.core import validate_input
 
+from rich.panel import Panel
+from rich.prompt import Prompt
 
 
 class SteganoHide(HackingTool):

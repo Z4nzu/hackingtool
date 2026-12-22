@@ -1,3 +1,4 @@
+import os
 
 from hackingtool.core import HackingTool, HackingToolsCollection, console
 

@@ -1,6 +1,8 @@
+import os
 import socket
 import subprocess
 import webbrowser
+import sys
 
 from hackingtool.core import HackingTool, HackingToolsCollection, console
 from hackingtool.core import clear_screen

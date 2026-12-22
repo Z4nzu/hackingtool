@@ -2,7 +2,7 @@
 from pathlib import Path
 
 from hackingtool.engagement import Engagement
-from hackingtool.findings import load_findings
+from hackingtool.findings import load_findings, Finding
 
 _KIND_TITLES = {"subdomain": "Subdomains", "service": "Live Services",
                 "vulnerability": "Vulnerabilities"}

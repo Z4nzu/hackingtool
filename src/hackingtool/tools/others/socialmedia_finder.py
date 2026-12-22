@@ -1,8 +1,11 @@
+import os
 import subprocess
 
 from hackingtool.core import HackingTool, HackingToolsCollection, console
 
+from rich.panel import Panel
 from rich.prompt import Prompt
+from rich import box
 
 
 class FacialFind(HackingTool):
@@ -63,6 +66,7 @@ class Sherlock(HackingTool):
 
     def run(self):
         from hackingtool.config import get_tools_dir
+        from rich.prompt import Prompt
         name = Prompt.ask("Enter Username")
         # Bug 3 fix: os.chdir() replaced with cwd= parameter
         subprocess.run(

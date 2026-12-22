@@ -1,5 +1,8 @@
+import os
+import subprocess
 
 from rich.panel import Panel
+from rich.prompt import Prompt
 from rich.table import Table
 from rich import box
 

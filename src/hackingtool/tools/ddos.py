@@ -2,7 +2,7 @@ import subprocess
 
 from rich.prompt import Prompt
 
-from hackingtool.core import HackingTool, HackingToolsCollection
+from hackingtool.core import HackingTool, HackingToolsCollection, console
 
 
 class DDoSTool(HackingTool):
