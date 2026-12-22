@@ -43,3 +43,13 @@ def test_log_appends(tmp_path, monkeypatch):
     e = engagement.create("acme")
     e.log("hello")
     assert "hello" in e.log_file.read_text()
+
+
+def test_scope_ignores_case_and_trailing_dot():
+    # A discovered "DB.Example.com." must still hit the "db.example.com" exclusion.
+    e = engagement.Engagement("x", "t", scope_in=["*.Example.com"],
+                              scope_out=["Admin.example.com", "db.example.com"])
+    for host in ("admin.example.com", "DB.example.com", "db.example.com.", "ADMIN.EXAMPLE.COM"):
+        assert e.is_excluded(host), host
+        assert not e.in_scope(host), host
+    assert e.in_scope("API.example.com.")
