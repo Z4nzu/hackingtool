@@ -2,12 +2,22 @@
 import json
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
-from fnmatch import fnmatch
+from fnmatch import fnmatchcase
 from pathlib import Path
 
 from hackingtool.constants import USER_CONFIG_DIR
 
 ENGAGEMENTS_ROOT = USER_CONFIG_DIR / "engagements"
+
+
+def _norm_host(value: str) -> str:
+    # DNS names are case-insensitive and "host." is the same as "host".
+    return value.strip().lower().rstrip(".")
+
+
+def _matches(host: str, patterns: list[str]) -> bool:
+    host = _norm_host(host)
+    return any(fnmatchcase(host, _norm_host(p)) for p in patterns)
 
 
 def _now() -> str:
@@ -48,13 +58,13 @@ class Engagement:
         return self.workspace / "run.log"
 
     def in_scope(self, host: str) -> bool:
-        if any(fnmatch(host, p) for p in self.scope_out):
+        if self.is_excluded(host):
             return False
-        return any(fnmatch(host, p) for p in self.scope_in)
+        return _matches(host, self.scope_in)
 
     def is_excluded(self, host: str) -> bool:
         """True if host matches any scope_out exclusion pattern."""
-        return any(fnmatch(host, p) for p in self.scope_out)
+        return _matches(host, self.scope_out)
 
     def log(self, msg: str) -> None:
         self.workspace.mkdir(parents=True, exist_ok=True)
