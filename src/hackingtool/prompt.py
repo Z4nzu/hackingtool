@@ -18,6 +18,8 @@ import time
 from dataclasses import dataclass
 from functools import lru_cache
 
+from rich.markup import escape
+
 # Dispatch signals — module-level unique objects so callers compare by identity
 # and dispatch stays trivially testable offline.
 CONTINUE = object()
@@ -154,7 +156,7 @@ def dispatch(raw, ctx):
                 cli.console.print("[dim]Usage: /kill <label|all>[/dim]")
             else:
                 session.kill(arg)
-                cli.console.print(f"[dim]killed {arg}[/dim]")
+                cli.console.print(f"[dim]killed {escape(arg)}[/dim]")
         elif cmd == "config":
             cli.config_command(arg)
         elif cmd in ("ai", "recommend", "r"):
@@ -175,7 +177,7 @@ def dispatch(raw, ctx):
         elif cmd == "update":
             _open_manager("update")
         else:
-            cli.console.print(f"[dim]Unknown command /{cmd}. Try /help.[/dim]")
+            cli.console.print(f"[dim]Unknown command /{escape(cmd)}. Try /help.[/dim]")
         return CONTINUE
 
     # Bare shell muscle-memory verbs work without a slash (home only — tool menus
@@ -260,7 +262,7 @@ def _run_command(arg, ctx):
         tools_by_title, _ = _catalog()
         tool = repl._resolve(first, tools_by_title)
         if tool is None:
-            cli.console.print(f"[dim]No tool matches '{first}'.[/dim]")
+            cli.console.print(f"[dim]No tool matches '{escape(first)}'.[/dim]")
             return CONTINUE
 
         cwd = tool._get_tool_dir() or str(config.get_tools_dir())
