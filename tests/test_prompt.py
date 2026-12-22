@@ -1,4 +1,5 @@
 """Tests for the shared input surface (offline — no TTY, no model)."""
+import pytest
 import types
 
 from hackingtool import prompt
@@ -214,3 +215,13 @@ def test_status_shows_running(monkeypatch):
     monkeypatch.setattr(session, "count", lambda: 3)
     prompt._RUNNING_CACHE["at"] = 0.0     # bust the TTL cache
     assert "▶ 3 running" in prompt.status(prompt.PromptCtx("home"))
+
+
+@pytest.mark.parametrize("typed", ["/[/x]", "@[/x]", "@tag:[/x]", "/kill [/x]"])
+def test_typed_brackets_do_not_crash(monkeypatch, typed):
+    # User input was interpolated into rich markup, so "[/x]" raised MarkupError.
+    from hackingtool import session
+    monkeypatch.setattr(session, "kill", lambda target: None)
+    sig = prompt.dispatch(typed, prompt.PromptCtx("home"))
+    if isinstance(sig, prompt.Open):
+        prompt.open_mention(sig.mention)

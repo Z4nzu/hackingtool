@@ -112,6 +112,7 @@ def _run_tool(tool):
 
 def _open_mention(raw, tag_index, tools_by_title):
     """Handle an ``@…`` token: ``@tag:<t>`` filters, ``@<tool>`` opens."""
+    from rich.markup import escape
     import hackingtool.cli as cli
     from hackingtool.core import console
 
@@ -119,7 +120,7 @@ def _open_mention(raw, tag_index, tools_by_title):
         tag = raw[len("@tag:"):].strip().lower()
         matches = cli._tools_for_tags([tag], tag_index)
         if not matches:
-            console.print(f"[dim]No tools tagged '{tag}'.[/dim]")
+            console.print(f"[dim]No tools tagged '{escape(tag)}'.[/dim]")
             return
         cli._tool_table(matches, f"Tools tagged '{tag}'")
         cli._pick_tool(matches)
@@ -128,7 +129,7 @@ def _open_mention(raw, tag_index, tools_by_title):
     name = raw[1:] if raw.startswith("@") else raw
     tool = _resolve(name, tools_by_title)
     if tool is None:
-        console.print(f"[dim]No tool matches '{name}'. Try /search or /tags.[/dim]")
+        console.print(f"[dim]No tool matches '{escape(name)}'. Try /search or /tags.[/dim]")
         return
     _run_tool(tool)
 
