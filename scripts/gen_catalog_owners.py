@@ -44,5 +44,5 @@ def render(owners: list[str]) -> str:
 
 if __name__ == "__main__":
     owners = collect()
-    OUT.write_text(render(owners))
+    OUT.write_text(render(owners), encoding="utf-8")
     print(f"wrote {OUT} — {len(owners)} owners")

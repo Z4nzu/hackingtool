@@ -28,7 +28,7 @@ def test_legacy_overlay_titles_match_real_tools():
     import yaml
     import hackingtool.registry as registry
     f = registry.CATALOG_DIR / "legacy_overlays.yaml"
-    entries = (yaml.safe_load(f.read_text()) or {}).get("overlay", [])
+    entries = (yaml.safe_load(f.read_text(encoding="utf-8")) or {}).get("overlay", [])
     titles = {t.TITLE for t, _ in hackingtool._collect_all_tools()}
     missing = [e["title"] for e in entries if e["title"] not in titles]
     assert not missing, missing
@@ -70,7 +70,7 @@ def test_pipeline_runs_against_stored_targets(tmp_path, monkeypatch):
 def test_load_targets_inline_vs_file(tmp_path):
     assert hackingtool._load_targets("example.com") == ["example.com"]
     f = tmp_path / "t.txt"
-    f.write_text("a.com\nb.com\n\n")
+    f.write_text("a.com\nb.com\n\n", encoding="utf-8")
     assert hackingtool._load_targets(str(f)) == ["a.com", "b.com"]
 
 def test_run_headless_dispatches(tmp_path, monkeypatch):

@@ -484,7 +484,7 @@ def _cache_get(query: str):
     p = _cache_path(query)
     try:
         if time.time() - p.stat().st_mtime < _CACHE_TTL:
-            return json.loads(p.read_text())
+            return json.loads(p.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         pass
     return None
@@ -494,7 +494,7 @@ def _cache_put(query: str, payload) -> None:
     p = _cache_path(query)
     try:
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(json.dumps(payload))
+        p.write_text(json.dumps(payload), encoding="utf-8")
     except (OSError, TypeError):
         pass          # cache failures are never fatal
 

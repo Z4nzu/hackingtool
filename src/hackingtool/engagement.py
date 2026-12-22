@@ -58,7 +58,7 @@ class Engagement:
 
     def log(self, msg: str) -> None:
         self.workspace.mkdir(parents=True, exist_ok=True)
-        with self.log_file.open("a") as fh:
+        with self.log_file.open("a", encoding="utf-8") as fh:
             fh.write(f"{_now()} {msg}\n")
 
     def add_run(self, run: dict) -> None:

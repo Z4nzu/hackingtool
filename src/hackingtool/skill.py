@@ -47,7 +47,7 @@ _CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 
 def _read_operator() -> str | None:
     try:
-        return _OPERATOR_MD.read_text()
+        return _OPERATOR_MD.read_text(encoding="utf-8")
     except OSError as e:
         log.warning("OPERATOR.md unreadable (%s); using fallback charter", e)
         return None
@@ -112,7 +112,7 @@ def methodology() -> str:
     never breaks planning; the file has no start/end markers, it's used whole.
     """
     try:
-        return _METHODOLOGY_MD.read_text().strip()
+        return _METHODOLOGY_MD.read_text(encoding="utf-8").strip()
     except OSError as e:
         log.warning("METHODOLOGY.md unreadable (%s); planner runs without it", e)
         return ""

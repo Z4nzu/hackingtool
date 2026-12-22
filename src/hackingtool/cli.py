@@ -749,7 +749,7 @@ def _build_arg_parser() -> argparse.ArgumentParser:
 def _load_targets(spec: str) -> list[str]:
     p = Path(spec)
     if p.is_file():
-        return [ln.strip() for ln in p.read_text().splitlines() if ln.strip()]
+        return [ln.strip() for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip()]
     return [spec]
 
 
@@ -788,7 +788,7 @@ def _run_headless(args) -> None:
             console.print("[yellow]No local model reachable (Ollama at :11434) — "
                           "skipping AI summary.[/yellow]")
         else:
-            (e.workspace / "summary.md").write_text(summary)
+            (e.workspace / "summary.md").write_text(summary, encoding="utf-8")
             console.print(f"[green]AI summary ->[/green] {e.workspace / 'summary.md'}")
 
     if args.ai_report:

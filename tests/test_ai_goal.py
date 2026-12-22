@@ -132,7 +132,7 @@ def test_run_step_uses_list_form_argv(monkeypatch, tmp_path):
     assert seen["argv"] == ["subfinder", "-d", "x.com"]   # a LIST, never a string
     assert seen["shell"] is False
     assert seen["cwd"] == str(tmp_path)
-    assert (tmp_path / "step-1-subfinder.txt").read_text() == "www.x.com\n"
+    assert (tmp_path / "step-1-subfinder.txt").read_text(encoding="utf-8") == "www.x.com\n"
 
 
 def test_run_step_survives_oserror(monkeypatch, tmp_path):
@@ -150,7 +150,7 @@ def test_run_step_survives_markup_in_output(monkeypatch, tmp_path):
     monkeypatch.setattr(ai_goal.subprocess, "run", fake_run)
     step = ai_goal.Step("x", ["x"], "why", installed=True)
     ai_goal._run_step(step, 1, 1, tmp_path)   # must not raise MarkupError
-    assert (tmp_path / "step-1-x.txt").read_text() == "found [/api/v1] endpoint\n"
+    assert (tmp_path / "step-1-x.txt").read_text(encoding="utf-8") == "found [/api/v1] endpoint\n"
 
 
 def test_run_skips_uninstalled_and_runs_installed(monkeypatch, tmp_path):
@@ -253,7 +253,7 @@ def test_run_edit_audits_the_edited_command(monkeypatch, tmp_path):
     answers = iter(["y", "e", "echo edited-cmd"])
     monkeypatch.setattr("builtins.input", lambda prompt="": next(answers))
     ai_goal.run("do a thing")
-    log = (tmp_path / "run.log").read_text()
+    log = (tmp_path / "run.log").read_text(encoding="utf-8")
     assert "edited: echo edited-cmd" in log
 
 
@@ -282,11 +282,11 @@ def test_run_writes_audit_trail(monkeypatch, tmp_path):
     monkeypatch.setattr(ai_goal.prompt, "simple", lambda *a, **k: next(answers))
     ai_goal.run("find subdomains of x.com")
 
-    plan_json = json.loads((tmp_path / "plan.json").read_text())
+    plan_json = json.loads((tmp_path / "plan.json").read_text(encoding="utf-8"))
     assert plan_json["target"] == "x.com"
     assert isinstance(plan_json["steps"], list)
 
-    log = (tmp_path / "run.log").read_text()
+    log = (tmp_path / "run.log").read_text(encoding="utf-8")
     assert "authorized target=" in log
     assert "exit 0" in log
 

@@ -42,4 +42,4 @@ def test_log_appends(tmp_path, monkeypatch):
     _root(tmp_path, monkeypatch)
     e = engagement.create("acme")
     e.log("hello")
-    assert "hello" in e.log_file.read_text()
+    assert "hello" in e.log_file.read_text(encoding="utf-8")

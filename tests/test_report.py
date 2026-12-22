@@ -14,7 +14,7 @@ def test_generate_report(tmp_path, monkeypatch):
                 "nuclei", {"template_id": "exposed-git"}, "", "T"),
     ])
     path = report.generate_report(e)
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     assert path == e.report_file
     assert "# Engagement: acme" in text
     assert "Exposed .git" in text
@@ -24,5 +24,5 @@ def test_generate_report(tmp_path, monkeypatch):
 def test_generate_report_empty(tmp_path, monkeypatch):
     _root(tmp_path, monkeypatch)
     e = engagement.create("empty")
-    text = report.generate_report(e).read_text()
+    text = report.generate_report(e).read_text(encoding="utf-8")
     assert "No findings" in text
